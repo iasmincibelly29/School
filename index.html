@@ -21,7 +21,7 @@ label{display:block}.print{display:none}
 .cab{display:flex;gap:14px;align-items:center;border-bottom:4px solid var(--c);padding-bottom:8px}.cab.centro{flex-direction:column;text-align:center}.cab img{max-height:80px;max-width:140px}
 .qs{columns:var(--col);column-gap:24px}.q{break-inside:avoid;margin-bottom:14px}.q p{margin:5px 0}.ln{border-bottom:1px solid #777;height:30px}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--line:#999}header,nav,main,.no{display:none!important}.print{display:block;padding:10px}textarea,.print select{border:1px solid #999}}
-</style></head><body>
+</style><style>.folha{background:#fff;color:#111;max-width:800px;margin:12px auto;padding:20px;box-shadow:0 1px 8px #0005;text-align:left}.folha :is(h2,h3,p,label,b,small,div){color:#111}.folha :is(input,textarea,select){background:#fff;color:#111}.folha img{max-width:100%}.folha .logo-f{max-height:80px;display:block;margin:0 auto}.folha .pe{width:100%;margin-top:16px}</style></head><body>
 <header><span class="logo">FE</span><h1>Fluent English</h1><div id="sub"></div></header>
 <nav id="nav"></nav><main id="m"></main><div class="print" id="pr"></div>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>
@@ -407,7 +407,7 @@ async function tbLancar(id,k){try{const t=D.tar.find(t=>t.id===id),rs=D.caixa.fi
  if(+t.tempo>0&&rs.length<2&&!confirm('A 2ª chance ainda não foi feita. Se devolver agora, ele não poderá usá-la. Continuar?'))return;
  let n=Math.round(100*melhor.tot/melhor.max);const mu=$('mu'+id);if(t.prazo&&melhor.r.d>t.prazo&&mu)n=Math.round(n*(1-Math.min(100,+mu.value||0)/100));
  await publicarNota({tid:id,nome:t.nome,tp:t.tipo,m:t.materia,assunto:t.assunto||t.nome,d:hoje(),n,nota:n,itens:melhor.itens,recado:v('rc'+id),tent:melhor.k});await tbVer();go('Provas')}catch(e){alert(e.message)}}
-function tbItens(t,r,k){return t.qs.map((x,i)=>{const a=r.a[i],au=r.auto?.[i],max=+x.p||1,man=au==null,pre=man?'':Math.round(au*max*100)/100,nv=t.niv?.[i],
+function tbItens(t,r,k){return (r.texto?`<p>${E(r.texto)}</p>`:'')+t.qs.map((x,i)=>{const a=r.a[i],au=r.auto?.[i],max=+x.p||1,man=au==null,pre=man?'':Math.round(au*max*100)/100,nv=t.niv?.[i],
  resp=a?.id?`<button onclick='tbOuvir(${E(JSON.stringify(a))})'>Ouvir gravação</button>`:E(Array.isArray(a)?a.join(', '):a||'');
  return `<p><b>${i+1}. ${E(x.q)}</b>${nv&&NOMEN[nv]?` <small>(${NOMEN[nv]})</small>`:''}<br>Ele: ${resp}<br><small>${man?'Você corrige':au>=1?'✔ certa':au<=0?'✘ errada':'◐ em parte'}</small></p>${inp(`c${t.id}_${k}_${i}`,`Pontos (de ${max})`,pre,'number')}${inp(`m${t.id}_${k}_${i}`,'Comentário para ele (opcional)')}`}).join('')}
 const tbLista2=()=>tbAtiv().filter(t=>t.qs?.length).map(t=>{const n=tbNota(t.id),rs=D.caixa.filter(r=>r.id===t.id).sort((a,b)=>(a.tent||1)-(b.tent||1)),timed=+t.tempo>0,tarde=t.prazo&&rs.some(r=>r.d>t.prazo),
@@ -432,7 +432,30 @@ if($('nav')){go(tab);tbVer()}
 const vazio=()=>({id:Date.now(),nome:'',tipo:'Atividade',prazo:'',tempo:'',texto:'',NQ:[],NG:[]});
 D.rasc=D.rasc||vazio();D.salvos=D.salvos||[];NQ=D.rasc.NQ;NG=D.rasc.NG;
 let tmr;
-function guardaRasc(){if(!$('pn'))return;Object.assign(D.rasc,{nome:v('pn'),tipo:v('pt'),prazo:v('pz'),tempo:v('pm'),dia:v('pdia'),consulta:$('pcons').checked,texto:v('ptx'),NQ,NG});clearTimeout(tmr);tmr=setTimeout(save,500)}
+function montarFolhas(){guardaRasc();const r=D.rasc,f=r.folha||=structuredClone(r.orig?.folha||{nome:true,data:true});r.modo='Folha inteira';
+ $('m').innerHTML='';const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:900;overflow:auto;background:#555;padding:8px';document.body.append(o);
+ const img=(txt,max,tipo,fim)=>{const l=document.createElement('label');l.textContent=txt;const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{try{fim(await reduz(i.files[0],max,tipo));desenha()}catch(e){alert(e.message)}};l.append(i);return l};
+ const bt=(txt,fn,pai)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{fn();desenha()};pai.append(b)};
+ const el=(tag,html,cls)=>{const e=document.createElement(tag);e.innerHTML=html||'';if(cls)e.className=cls;return e};
+ const troca=(i,j)=>{[NQ[i],NQ[j]]=[NQ[j],NQ[i]];[NG[i],NG[j]]=[NG[j],NG[i]];[NQ[i].nova,NQ[j].nova]=[NQ[j].nova,NQ[i].nova]};
+ function desenha(){save();const y=o.scrollTop;o.textContent='';
+  const c=el('div','<h2>Montar folhas</h2>','folha');o.append(c);
+  const tit=el('label','Cabeçalho (escola, curso, instruções)'),ta=el('textarea');ta.value=f.cab||'';ta.oninput=()=>{f.cab=ta.value};ta.onchange=desenha;tit.append(ta);c.append(tit);
+  for(const [k,n] of [['nome','Campo Nome'],['data','Campo Data']]){const l=el('label'),x=el('input');x.type='checkbox';x.checked=!!f[k];x.onchange=()=>{f[k]=x.checked;desenha()};l.append(x,' '+n);c.append(l)}
+  c.append(img('Logo',300,'image/png',u=>f.logo=u),img('Imagem de rodapé',1000,'image/jpeg',u=>f.rodape=u));
+  if(f.logo)bt('Tirar logo',()=>delete f.logo,c);if(f.rodape)bt('Tirar rodapé',()=>delete f.rodape,c);
+  bt('Concluir',()=>{},c);c.lastChild.className='p';c.lastChild.onclick=()=>{save();o.remove();go('Atividades')};
+  let folha;const nova=()=>{folha=el('div','','folha');if(f.logo)folha.append(Object.assign(el('img','','logo-f'),{src:f.logo}));o.append(folha)};
+  NQ.forEach((q,i)=>{if(!i||q.nova||q.capa){if(q.capa){nova();folha.append(Object.assign(el('img'),{src:q.capa}));bt('Tirar folha de imagem',()=>delete q.capa,folha)}nova();
+     if(!i){folha.append(el('p',E(f.cab||''),'t'));folha.append(el('p',(f.nome?'Nome: ______________ ':'')+(f.data?'Data: ___/___/___':'')))}}
+   folha.append(el('h3',`${i+1}. ${E(q.q)}`));if(q.img)folha.append(Object.assign(el('img'),{src:q.img}));
+   if(i){bt('▲ Subir',()=>troca(i,i-1),folha);bt(q.nova?'Juntar com a folha de cima':'Começar nova folha aqui',()=>q.nova=!q.nova,folha)}
+   if(i<NQ.length-1)bt('▼ Descer',()=>troca(i,i+1),folha);
+   folha.append(img('Folha só com imagem antes desta questão',1000,'image/jpeg',u=>q.capa=u));
+   const prox=NQ[i+1];if(f.rodape&&(!prox||prox.nova||prox.capa))folha.append(Object.assign(el('img','','pe'),{src:f.rodape}))});
+  if(!NQ.length)o.append(el('div','<p>Adicione as questões primeiro e volte aqui para distribuir.</p>','folha'));o.scrollTop=y}
+ desenha()}
+function guardaRasc(){if(!$('pn'))return;Object.assign(D.rasc,{modo:v('pmodo'),nome:v('pn'),tipo:v('pt'),prazo:v('pz'),tempo:v('pm'),dia:v('pdia'),consulta:$('pcons').checked,texto:v('ptx'),NQ,NG});clearTimeout(tmr);tmr=setTimeout(save,500)}
 ['input','change','click'].forEach(e=>$('m').addEventListener(e,()=>tab=='Atividades'&&guardaRasc()));
 function abrir(r){D.rasc=structuredClone(r);NQ=D.rasc.NQ;NG=D.rasc.NG;save();go('Atividades');scrollTo(0,0)}
 function salvarProva(){guardaRasc();if(!D.rasc.nome)return alert('Dê um título primeiro.');D.salvos=[{...structuredClone(D.rasc),orig:undefined},...D.salvos.filter(s=>s.id!==D.rasc.id)];D.quando=Date.now();save();go('Atividades');alert('Salvo!')}
@@ -468,7 +491,7 @@ function paraFolha(){const er=tbConfere();if(er){alert(er);return}guardaRasc();r
 function provaPDF(){const z=paraFolha();if(z)pdf(folha(z).replace(/>(data:image[^<]+?) •/g,'><img class="mini" src="$1"> •'))}
 function gabPDF(){if(paraFolha())pdf(`<h1>Gabarito: ${E(D.rasc.nome)}</h1><ol>${NQ.map((x,i)=>`<li>${E(tbRG(x,NG[i]))}</li>`).join('')}</ol>`)}
 tbPub=async function(){guardaRasc();const r=D.rasc;if(!NQ.length||!r.nome)return alert('Dê um título e adicione questões.');const er=tbConfere();if(er)return alert(er);tbSync();
- try{await naSala({acao:'publicar',tarefa:{...r.orig,id:r.orig?r.orig.id:Date.now(),dia:r.dia,consulta:r.consulta,v2:true,nome:r.nome,tipo:r.tipo,materia:D.mat,prazo:r.prazo,tempo:r.tempo,texto:r.texto,qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG}});
+ try{await naSala({acao:'publicar',tarefa:{...r.orig,id:r.orig?r.orig.id:Date.now(),dia:r.dia,consulta:r.consulta,modo:r.modo||r.orig?.modo,folha:r.folha||r.orig?.folha,v2:true,nome:r.nome,tipo:r.tipo,materia:D.mat,prazo:r.prazo,tempo:r.tempo,texto:r.texto,qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG}});
  D.salvos=[{...structuredClone(r),orig:undefined},...D.salvos.filter(s=>s.id!==r.id)];abrir(vazio());alert('Enviado! A cópia ficou em Salvos.')}catch(e){alert(e.message)}};
 function abrirAntigo(i){const a=D.quiz[i];if(NQ.length&&!confirm('Abrir este salvo? O que está na tela e não foi salvo se perde.'))return;abrir({...vazio(),nome:a.nome,texto:a.texto||''});
  (a.qs||[]).forEach(x=>poe({...x,pares:x.pairs}));save();go('Atividades')}
@@ -477,7 +500,7 @@ T.Atividades=()=>{const r=D.rasc,d=document.createElement('div');d.innerHTML=tel
  const manual=d.querySelector('#qt').closest('section').innerHTML.split('<h3>Nova questão</h3>')[1].split('<h3>Suas questões')[0];
  const salvos=D.salvos.map((s,i)=>`<p>${B(E(s.nome),`abrirSalvo(${i})`)} <small>${s.NQ.length} questões</small> ${B('✕',`confirm('Apagar?')&&(D.salvos.splice(${i},1),save(),go(tab))`)}</p>`).join('')+D.quiz.map((a,i)=>a.qs?.length?`<p>${B(E(a.nome),`abrirAntigo(${i})`)} <small>${a.qs.length} questões</small> ${B('✕',`confirm('Apagar?')&&(D.quiz.splice(${i},1),save(),go(tab))`)}</p>`:'').join('');
  return S(`<details><summary><b>📁 Salvos</b> (toque para abrir)</summary>${salvos||'<p>Nenhum ainda.</p>'}</details>${B('+ Começar nova','novaProva()')}`)+
- S(`<h2>1. Dados</h2>${inp('pn','Título',r.nome)}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova','Diagnóstico'],r.tipo)}</select></label>${inp('pdia','Dia no calendário',r.dia,'date')}${inp('pz','Entregar até',r.prazo,'date')}${inp('pm','Tempo em minutos (opcional)',r.tempo,'number')}<label><input type="checkbox" id="pcons" ${(r.consulta??r.orig?.consulta)?'checked':''}> Com consulta aos materiais</label><p class="dica">Tipo “Diagnóstico” não vale nota.</p><label>Texto para ler (opcional)<textarea id="ptx">${E(r.texto)}</textarea></label>`)+
+ S(`<h2>1. Dados</h2>${inp('pn','Título',r.nome)}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova','Diagnóstico'],r.tipo)}</select></label>${inp('pdia','Dia no calendário',r.dia,'date')}${inp('pz','Entregar até',r.prazo,'date')}${inp('pm','Tempo em minutos (opcional)',r.tempo,'number')}<label>Como ele vê as questões<select id="pmodo">${opts(['Uma por uma','Folha inteira'],r.modo??r.orig?.modo)}</select></label>${B('Montar folhas (tela grande)','montarFolhas()')}<label><input type="checkbox" id="pcons" ${(r.consulta??r.orig?.consulta)?'checked':''}> Com consulta aos materiais</label><p class="dica">Tipo “Diagnóstico” não vale nota.</p><label>Texto para ler (opcional)<textarea id="ptx">${E(r.texto)}</textarea></label>`)+
  S(`<h2>2. Colocar questões</h2><label>Escreva ou cole as suas<textarea id="cola" style="min-height:220px" placeholder="1) I ___ a student.&#10;*am&#10;is&#10;are&#10;&#10;2) Ligue&#10;dog = cachorro&#10;cat = gato&#10;&#10;3) She [is] happy.&#10;&#10;4) How are you?&#10;Resposta: I am fine"></textarea></label><p class="dica">Deixe uma linha em branco entre as questões. O * marca a certa.</p>${B('Montar sem IA','semIA()','p')}${B('Montar com IA','comIA()')}<div id="st"></div>
  <details><summary>A IA cria por assunto</summary>${seletor()}<label>Quantas<input id="qtd" type="number" value="6"></label><label>Nível<select id="niv">${opts(['fácil','médio','difícil'],'médio')}</select></label>${B('Criar com IA','criarIA()','p')}<div id="st2"></div></details>
  <details><summary>Com vídeo ou áudio</summary><input id="vlink" placeholder="Link do YouTube"><label>Começa no segundo<input type="number" id="vini"></label><label>Termina no segundo<input type="number" id="vfim"></label><label>ou envie um vídeo ou áudio (até 25 MB)<input type="file" id="varq" accept="video/*,audio/*"></label><input id="vq" placeholder="Pedido, ex.: Escreva o que você ouviu"><label>Ele responde<select id="vr"><option value="txt">Escrevendo</option><option value="speak">Gravando a voz</option></select></label><input id="vg" placeholder="Resposta esperada (opcional)">${B('Adicionar','addMidia()','p')}<div id="vst"></div></details>
