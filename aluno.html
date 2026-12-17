@@ -47,7 +47,19 @@ async function salvarSenha(){const n=$('s1').value;if(n!==$('s2').value)return $
 function sair(){delete C.senha;localStorage.sala=JSON.stringify(C);entrar()}
 const L=s=>E(s).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const anexos=l=>(l||[]).map(a=>`<button onclick="baixar('${E(a.id)}',this)" data-n="${E(a.n)}" data-t="${E(a.t)}">📎 ${E(a.n)}</button>`).join('');
-async function baixar(id,b){try{const j=await api({acao:'baixar',id}),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.data),c=>c.charCodeAt(0))],{type:b.dataset.t}));a.download=b.dataset.n;a.click()}catch(e){alert(e.message)}}
+const abrirArq=async(id,n,t)=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:999;background:#222;display:flex;flex-direction:column';
+ o.innerHTML='<div style="display:flex;gap:8px;padding:8px;background:#111"><button>Fechar</button><button disabled>Baixar</button></div><div style="flex:1;overflow:auto;text-align:center;color:#fff;padding:8px">Abrindo…</div>';
+ document.body.append(o);const[fechar,baixa]=o.querySelectorAll('button'),area=o.lastChild;let url;fechar.onclick=()=>{o.remove();if(url)URL.revokeObjectURL(url)};
+ try{const j=await api({acao:'baixar',id}),bytes=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));if(!o.isConnected)return;
+  const pdf=t=='application/pdf'||/\.pdf$/i.test(n),tipo=pdf?'application/pdf':t;url=URL.createObjectURL(new Blob([bytes],{type:tipo}));
+  baixa.disabled=false;baixa.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=n;a.click()};
+  const midia=/^(image|audio|video)\//.exec(tipo);
+  if(midia){const el=document.createElement(midia[1]=='image'?'img':midia[1]);el.src=url;el.controls=true;el.style.maxWidth='100%';area.replaceChildren(el)}
+  else if(pdf){await leitorPdf();const d=await pdfjsLib.getDocument({data:bytes,isEvalSupported:false}).promise;area.textContent='';
+   for(let i=1;i<=d.numPages&&o.isConnected;i++){const pg=await d.getPage(i),vp=pg.getViewport({scale:Math.min(2000,area.clientWidth*2)/pg.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='width:100%;max-width:900px;display:block;margin:0 auto 8px;background:#fff';area.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+  else area.textContent='Este tipo de arquivo não abre aqui. Toque em Baixar.'}catch(e){area.textContent='Não deu para abrir: '+e.message}};
+const leitorPdf=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script'),base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';sc.src=base+'pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok()};sc.onerror=()=>{sc.remove();no(Error('sem conexão com o leitor de PDF'))};document.head.append(sc)});
+async function baixar(id,b){await abrirArq(id,b.dataset.n,b.dataset.t||'')}
 const veredito=x=>{const p=+x.pts||0,m=+x.max||1;return p>=m?'<span class="sv ok">✔ Certa</span>':p<=0?'<span class="sv no">✘ Errada</span>':'<span class="sv meio">◐ Em parte</span>'};
 const detalhe=n=>n.auto?`<p class="t">${L(n.recado)}</p>`+(n.itens||[]).map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b> ${veredito(x)}<p class="t">Sua resposta: ${E(x.resp)}</p>`).join(''):`<p class="t">${L(n.recado)}</p>${anexos(n.anexos)}`+(n.itens||[]).map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b><p class="t">Sua resposta: ${E(x.resp)}\n${E(x.pts)} de ${E(x.max)} pontos\n${L(x.com)}</p>${anexos(x.arq)}`).join('');
 const nota=n=>`<p><b>${E(n.nome)}</b> (${E(n.tp)}): <b>${E(n.nota)}</b>/100</p>${detalhe(n)}`;
