@@ -112,7 +112,8 @@ async function ia(p,json,arq=[]){
  const t=j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('');if(!t)throw Error('A IA não respondeu. Tente de novo.');
  return json?JSON.parse(t):t}
 async function modelos(){
- const l=(await api('models?pageSize=200')).models.filter(m=>m.supportedGenerationMethods.includes('generateContent')).map(m=>m.name);
+ const l=((await api('models?pageSize=200')).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name);
+ if(!l.length)throw Error('Esta chave não tem nenhum modelo liberado. Crie uma chave nova no Google AI Studio.');
  const f=l.filter(n=>/gemini-[\d.]+-flash$/.test(n)).sort().reverse();
  if(!D.model)D.model=f[0]||l[0];save();return l}
 async function run(el,fn){const o=$(el);o.textContent='Pensando…';try{await fn(o)}catch(e){o.textContent='Não deu certo: '+e.message}}
