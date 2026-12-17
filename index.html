@@ -316,7 +316,7 @@ function tbResp(id){const r=prompt('Sua resposta:');if(r)tbEnv({acao:'resposta',
 const tbLista=(l,k)=>l.map(x=>`<p>${E(x.n||x.en)} ${B('Apagar',`confirm('Apagar?')&&tbEnv({acao:'apagar',lista:'${k}',id:${x.id}})`)}</p>`).join('');
 const inp=(i,t,val='',tp='text')=>`<label>${t}<input id="${i}" type="${tp}" value="${E(val)}"></label>`;
 const tbAss=()=>Object.entries(X().assin||{}).sort().reverse().map(([d,a])=>`<p>${E(d)}: ${E(a.nome)}, assinou em ${E(a.quando)}</p>`).join('');
-const tbAtiv=()=>(D.tar||[]).filter(t=>!['Resumo de aula','Aviso'].includes(t.tipo));
+const tbAtiv=()=>(D.tar||[]).filter(t=>!['Resumo de aula','Aviso','Agenda','Flashcards'].includes(t.tipo)&&!t.excluida);
 function tbRepor(){if(!v('rt'))return alert('Mande uma atividade primeiro.');tbEnv({acao:'repor',id:tbAtiv()[$('rt').selectedIndex].id,dia:v('rd')})}
 T.Extras=()=>{const x=X(),a=x.aula||{};return S('<h2>Marcar à mão</h2>'+inp('md','Dia',hoje(),'date')+B('Presente',"tbEnv({acao:'chamada',dia:v('md'),s:'Presente'})",'p')+B('Falta',"tbEnv({acao:'chamada',dia:v('md'),s:'Falta'})"))+
 S('<h2>Atividade que vale presença</h2><p>O dia fica como falta até ele entregar.</p>'+inp('rd','Dia da falta',hoje(),'date')+`<label>Atividade<select id="rt">${opts(tbAtiv().map(t=>t.nome))}</select></label>`+B('Valer presença','tbRepor()','p'))+S('<h2>Lista de presença</h2><p>Abra depois da aula. O dia fica como falta até ele assinar.</p>'+inp('cd','Dia da aula',hoje(),'date')+B('Mandar para ele assinar',"tbEnv({acao:'abrirChamada',dia:v('cd')})",'p')+(x.chamada?`<p>Esperando a assinatura de ${E(x.chamada.dia)}.</p>`:'')+tbAss())+S('<h2>Próxima aula</h2>'+inp('ad','Data',a.data,'date')+inp('ah','Hora',a.hora,'time')+inp('as','Assunto',a.assunto)+inp('al','Link da chamada',a.link)+B('Salvar',"tbEnv({acao:'aula',aula:{data:v('ad'),hora:v('ah'),assunto:v('as'),link:v('al')}})",'p'))+
@@ -347,10 +347,42 @@ if(k=='lig'||k=='img'){let par;if(k=='lig')par=l.map(s=>s.split('=').map(y=>y.tr
 if(k=='lac'){const r=[...(l[0]||'').matchAll(/\[(.+?)\]/g)].map(m=>m[1]);if(!r.length)throw Error('Marque as respostas com [ ].');x.frase=l[0].replace(/\[.+?\]/g,'___');x.banco=mistura([...r,...(l[1]||'').split(',').map(s=>s.trim()).filter(Boolean)]);g={t:'lac',v:r}}
 if(k=='listen'){const f=voz||$('qa').files[0];if(!f)throw Error('Grave ou envie o áudio.');x.audio=await tbArq(f);voz=null;if(l.length>1){x.o=mistura(l);g={t:'mc',v:l[0]}}else if(l.length)g={t:'txt',v:l[0]}}
 if($('qf').files[0])x.img=await reduz($('qf').files[0],300,'image/jpeg');NQ.push(x);NG.push(g);$('qe').value=$('qc').value=$('qf').value=$('qi').value=$('qa').value='';tbNQ()}catch(e){alert(e.message)}}
-function tbPrevia(){const cel=s=>`<div class="item">${s.startsWith('data:image')?`<img src="${E(s)}">`:E(s)}</div>`;
-$('pv').innerHTML=`<h3>Prévia: ${E(v('pn')||'sem título')}</h3>`+(NQ.map((x,i)=>`<hr><p><b>${i+1}. ${E(x.q)}</b></p>${x.img?`<img class="fig" src="${E(x.img)}" alt="figura">`:''}`+(x.t=='lig'?`<div class="liga"><div>${x.e.map(cel).join('')}</div><div>${x.d.map(cel).join('')}</div></div>`:x.t=='lac'?`<p>${E(x.frase)}</p>${x.banco.map(w=>`<button>${E(w)}</button>`).join('')}`:x.t=='speak'?'<button>Gravar resposta</button>':(x.t=='listen'?`<button onclick="tbOuvir(NQ[${i}].audio)">Ouvir áudio</button>`:'')+(x.o?x.o.map(o=>`<label><input type="radio" name="pv${i}"> ${E(o)}</label>`).join(''):'<textarea></textarea>'))).join('')||'<p>Adicione uma questão primeiro.</p>')}
-const tbNQ=()=>$('nq').innerHTML=NQ.map((x,i)=>`<p>${i+1}. ${E(x.q)} (${x.p} pt, ${NOMEN[x.nivel]||'média'}) ${B('Tirar',`NQ.splice(${i},1);NG.splice(${i},1);tbNQ()`)}</p>`).join('');
-async function tbPub(){if(!NQ.length||!v('pn'))return alert('Dê um título e adicione questões.');try{const t={id:Date.now(),v2:true,nome:v('pn'),tipo:v('pt'),materia:D.mat,prazo:v('pz'),tempo:v('pm'),qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG,texto:''};await naSala({acao:'publicar',tarefa:t});NQ=[];NG=[];alert('Enviado!');go('Provas')}catch(e){alert(e.message)}}
+const pic=s=>String(s).startsWith('data:image');
+function tbHTML(){return NQ.length?NQ.map(tbCard).join(''):'<p>Nenhuma questão ainda. Monte a primeira acima e toque em Adicionar questão.</p>'}
+function tbNQ(){const el=$('nq');if(el)el.innerHTML=tbHTML()}
+const qSet=(i,k,val)=>{NQ[i][k]=val};
+const qCerta=(i,j)=>{NG[i]={t:'mc',v:NQ[i].o[j]};tbNQ()};
+const qOp=(i,j,val)=>{const x=NQ[i];if(NG[i]&&NG[i].v===x.o[j])NG[i].v=val;x.o[j]=val};
+const qOpAdd=i=>{NQ[i].o.push('');tbNQ()};
+const qOpDel=(i,j)=>{const x=NQ[i];if(x.o.length<=2)return alert('Precisa de pelo menos 2 alternativas.');const certa=NG[i]&&NG[i].v===x.o[j];x.o.splice(j,1);if(certa)NG[i]={t:'mc',v:x.o[0]};tbNQ()};
+const qTxt=(i,val)=>{NG[i]=val.trim()?{t:'txt',v:val.trim()}:null};
+const qPar=(i,j,lado,val)=>{if(lado)NG[i].v[j]=val;else NQ[i].e[j]=val};
+const qParAdd=i=>{NQ[i].e.push('');NG[i].v.push('');tbNQ()};
+const qParDel=(i,j)=>{if(NQ[i].e.length<=2)return alert('Precisa de pelo menos 2 pares.');NQ[i].e.splice(j,1);NG[i].v.splice(j,1);tbNQ()};
+const qLac=i=>{const f=$('lf'+i).value,r=[...f.matchAll(/\[(.+?)\]/g)].map(m=>m[1].trim()).filter(Boolean);if(!r.length)return;const ex=$('lx'+i).value.split(',').map(t=>t.trim()).filter(Boolean);NQ[i].frase=f.replace(/\[.+?\]/g,'___');NQ[i].banco=[...r,...ex];NG[i]={t:'lac',v:r}};
+const qMove=(i,d)=>{const j=i+d;if(j<0||j>=NQ.length)return;[NQ[i],NQ[j]]=[NQ[j],NQ[i]];[NG[i],NG[j]]=[NG[j],NG[i]];tbNQ()};
+const qDel=i=>{if(!confirm('Tirar a questão '+(i+1)+'?'))return;NQ.splice(i,1);NG.splice(i,1);tbNQ()};
+function tbCard(x,i){const g=NG[i];const som=x.t=='listen'?B('🔊 Ouvir o áudio',`tbOuvir(NQ[${i}].audio)`):'';let corpo='';
+ if(x.o){const ci=x.o.indexOf(g&&g.v);corpo='<p class="dica">Escreva as alternativas e marque a bolinha da resposta certa.</p>'+x.o.map((o,j)=>`<div class="op${j==ci?' ok':''}"><input type="radio" name="c${i}" ${j==ci?'checked':''} onchange="qCerta(${i},${j})"><input type="text" value="${E(o)}" oninput="qOp(${i},${j},this.value)">${B('✕',`qOpDel(${i},${j})`)}</div>`).join('')+B('+ alternativa',`qOpAdd(${i})`)}
+ else if(x.t=='lig'){corpo='<p class="dica">Cada linha é um par certo. Na prova dele a ordem fica misturada.</p>'+x.e.map((e,j)=>`<div class="par">${pic(e)?`<img class="mini" src="${E(e)}" alt="imagem">`:`<input type="text" value="${E(e)}" oninput="qPar(${i},${j},0,this.value)">`}<span>=</span><input type="text" value="${E(g.v[j])}" oninput="qPar(${i},${j},1,this.value)">${B('✕',`qParDel(${i},${j})`)}</div>`).join('')+B('+ par',`qParAdd(${i})`)}
+ else if(x.t=='lac'){const sobra=[...x.banco];g.v.forEach(a=>{const k=sobra.indexOf(a);if(k>=0)sobra.splice(k,1)});let n=0;const fr=x.frase.replace(/___/g,()=>'['+(g.v[n++]||'')+']');corpo=`<label>Frase (a resposta de cada lacuna fica entre colchetes)<textarea id="lf${i}" oninput="qLac(${i})">${E(fr)}</textarea></label><label>Palavras extras, separadas por vírgula (opcional)<input type="text" id="lx${i}" value="${E(sobra.join(', '))}" oninput="qLac(${i})"></label>`}
+ else if(x.t=='listen')corpo=`<label>Resposta escrita esperada (opcional)<input type="text" value="${E(g&&g.v||'')}" oninput="qTxt(${i},this.value)"></label>`;
+ else corpo=`<p class="dica">${x.t=='speak'?'Ele grava a resposta.':'Ele escreve a resposta.'} Você corrige à mão.</p>`;
+ return `<div class="qc"><div class="qh"><b>Questão ${i+1}</b><small>${E(TIPOS[x.t]||x.t)}</small></div><label>Enunciado<textarea oninput="qSet(${i},'q',this.value)">${E(x.q)}</textarea></label>${x.img?`<img class="fig" src="${E(x.img)}" alt="figura">${B('Tirar figura',`delete NQ[${i}].img;tbNQ()`)}`:''}${som}${corpo}<div class="qf"><label>Pontos<input type="number" min="1" value="${x.p}" onchange="qSet(${i},'p',+this.value||1)"></label><label>Dificuldade<select onchange="qSet(${i},'nivel',this.value)">${NIV.map(([k,n])=>`<option value="${k}" ${k==(x.nivel||'media')?'selected':''}>${n}</option>`).join('')}</select></label></div><div class="acoes">${i?B('↑ Subir',`qMove(${i},-1)`):''}${i<NQ.length-1?B('↓ Descer',`qMove(${i},1)`):''}${B('Tirar questão',`qDel(${i})`)}</div></div>`}
+function tbSync(){NQ.forEach((x,i)=>{const g=NG[i];
+ if(x.o){const k=x.o.indexOf(g&&g.v);x.o=x.o.map(t=>String(t).trim());if(g&&k>=0)g.v=x.o[k]}
+ if(x.t=='lig'&&g){x.e=x.e.map(t=>String(t).trim());g.v=g.v.map(t=>String(t).trim());x.d=mistura(g.v)}
+ if(x.t=='lac'&&g)x.banco=mistura(x.banco)})}
+function tbConfere(){for(let i=0;i<NQ.length;i++){const x=NQ[i],g=NG[i],n='Questão '+(i+1)+': ';
+ if(!String(x.q).trim())return n+'escreva o enunciado.';
+ if(x.o){if(x.o.some(o=>!String(o).trim()))return n+'tem alternativa vazia.';if(new Set(x.o.map(o=>String(o).trim())).size<x.o.length)return n+'tem alternativas repetidas.';if(!g||!x.o.includes(g.v))return n+'marque a resposta certa.'}
+ if(x.t=='lig'&&(x.e.some(e=>!String(e).trim())||g.v.some(a=>!String(a).trim())))return n+'tem par com um lado vazio.';
+ if(x.t=='lac'&&!(g&&g.v.length))return n+'marque a resposta entre colchetes.'}return ''}
+const tbRG=(x,g)=>!g?'Você corrige à mão':g.t=='lig'?x.e.map((e,j)=>(pic(e)?'(imagem '+(j+1)+')':e)+' = '+g.v[j]).join('; '):g.t=='lac'?g.v.join(' · '):g.v;
+function tbPrevia(){const er=tbConfere();if(er)return alert(er);tbSync();const cel=s=>pic(s)?`<img class="mini" src="${E(s)}" alt="">`:E(s);
+ $('pv').innerHTML=`<h3>Como ele vai ver: ${E(v('pn')||'sem título')}</h3>`+(NQ.map((x,i)=>`<div class="qc"><p><b>${i+1}. ${E(x.q)}</b> <small>(${x.p} pt)</small></p>${x.img?`<img class="fig" src="${E(x.img)}" alt="figura">`:''}`+(x.t=='lig'?`<div class="dois"><div>${x.e.map(e=>`<div class="item2">${cel(e)}</div>`).join('')}</div><div>${x.d.map(d=>`<div class="item2">${cel(d)}</div>`).join('')}</div></div>`:x.t=='lac'?`<p>${E(x.frase)}</p>${x.banco.map(w=>`<span class="chip">${E(w)}</span>`).join('')}`:x.t=='speak'?'<p>🎤 Ele grava a resposta.</p>':x.t=='txt'?'<p>✍️ Ele escreve a resposta.</p>':(x.t=='listen'?B('🔊 Ouvir o áudio',`tbOuvir(NQ[${i}].audio)`):'')+(x.o?x.o.map(o=>`<div class="item2">○ ${E(o)}</div>`).join(''):x.t=='listen'?'<p>✍️ Ele escreve o que ouviu.</p>':''))+'</div>').join('')||'<p>Adicione uma questão primeiro.</p>')+(NQ.length?`<h3>Gabarito</h3><ol>${NQ.map((x,i)=>`<li>${E(tbRG(x,NG[i]))} <small>(${x.p} pt)</small></li>`).join('')}</ol>`:'')}
+document.head.insertAdjacentHTML('beforeend','<style>.qc{border:2px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;background:var(--card)}.qh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}.op,.par{display:flex;gap:6px;align-items:center}.op input[type=radio]{width:22px;height:22px;flex:none;margin:0}.op input[type=text],.par input[type=text]{flex:1;min-width:0}.op.ok{background:rgba(88,204,2,.14);border-radius:10px;padding:2px 6px}.mini{height:46px;width:46px;object-fit:contain;border-radius:8px;flex:none}.dica{font-size:.9em;opacity:.8;margin:4px 0}.qf{display:flex;gap:10px}.qf label{flex:1}.acoes{margin-top:6px}.dois{display:flex;gap:12px}.dois>div{flex:1}.item2{border:2px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;display:flex;align-items:center;justify-content:center;gap:6px}.chip{display:inline-block;border:2px solid var(--line);border-radius:20px;padding:4px 12px;margin:3px}</style>');
+async function tbPub(){if(!NQ.length||!v('pn'))return alert('Dê um título e adicione questões.');const er=tbConfere();if(er)return alert(er);tbSync();try{const t={id:Date.now(),v2:true,nome:v('pn'),tipo:v('pt'),materia:D.mat,prazo:v('pz'),tempo:v('pm'),qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG,texto:''};await naSala({acao:'publicar',tarefa:t});NQ=[];NG=[];alert('Enviado!');go('Provas')}catch(e){alert(e.message)}}
 const tbNota=id=>(X().notas||[]).find(n=>n.tid===id);
 async function tbOuvir(a){try{const j=await chama({acao:'baixar',id:a.id});await new Audio(URL.createObjectURL(new Blob([Uint8Array.from(atob(j.data),c=>c.charCodeAt(0))],{type:a.t}))).play()}catch(e){alert(e.message)}}
 const dataBR=d=>String(d||'').split('-').reverse().join('/');
@@ -371,7 +403,7 @@ const tbLista2=()=>tbAtiv().filter(t=>t.qs?.length).map(t=>{const n=tbNota(t.id)
  rs.map(r=>{const k=r.tent||1;return `<details ${n&&!n.auto?'':'open'}><summary><b>${timed||rs.length>1?'Chance '+k:'Entrega'}</b> · ${dataBR(r.d)}${t.prazo&&r.d>t.prazo?' · fora do prazo':''}${r.s?` · ${r.s.seg}s, colou ${r.s.colou}, saiu ${r.s.sai}`:''}</summary>${tbItens(t,r,k)}${B(`Devolver com a chance ${k}`,`tbLancar(${t.id},${k})`,'p')}</details>`}).join('')+
  (rs.length>1?B('Devolver a maior das duas',`tbLancar(${t.id},'melhor')`,'p'):'')+
  (rs.length?inp('rc'+t.id,'Recado geral')+(tarde?inp('mu'+t.id,'Entregue fora do prazo. Descontar (%)',t.multa||0,'number'):''):''))}).join('');
-T.Provas=()=>S(`<h2>Criar prova, quiz ou atividade</h2>${inp('pn','Título')}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova'])}</select></label>${inp('pz','Entregar até','','date')}${inp('pm','Tempo em minutos (opcional)','','number')}<h3>Nova questão</h3><label>Tipo<select id="qt" onchange="$('aj').textContent=AJUDA[this.value]">${Object.entries(TIPOS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><p id="aj">${AJUDA.mc}</p>${inp('qe','Enunciado')}<textarea id="qc"></textarea><label>Figura na questão (opcional)<input type="file" id="qf" accept="image/*"></label><label>Imagens<input type="file" id="qi" accept="image/*" multiple></label>${B('Gravar áudio','tbGravar(this)')}<label>ou arquivo de áudio<input type="file" id="qa" accept="audio/*"></label>${inp('qp','Pontos','1','number')}<label>Dificuldade<select id="qn">${NIV.map(([k,n])=>`<option value="${k}" ${k=='media'?'selected':''}>${n}</option>`).join('')}</select></label>${B('Adicionar questão','tbAdd()')}<div id="nq"></div>${B('Ver prévia','tbPrevia()')}${B('Enviar para ele','tbPub()','p')}<div id="pv"></div><p>O peso de cada tipo é ajustado no Boletim.</p>`)+'<h2>Notas das atividades</h2>'+tbLista2();
+T.Provas=()=>S(`<h2>Criar prova, quiz ou atividade</h2>${inp('pn','Título')}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova'])}</select></label>${inp('pz','Entregar até','','date')}${inp('pm','Tempo em minutos (opcional)','','number')}<h3>Nova questão</h3><label>Tipo<select id="qt" onchange="$('aj').textContent=AJUDA[this.value]">${Object.entries(TIPOS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><p id="aj">${AJUDA.mc}</p>${inp('qe','Enunciado')}<textarea id="qc"></textarea><label>Figura na questão (opcional)<input type="file" id="qf" accept="image/*"></label><label>Imagens<input type="file" id="qi" accept="image/*" multiple></label>${B('Gravar áudio','tbGravar(this)')}<label>ou arquivo de áudio<input type="file" id="qa" accept="audio/*"></label>${inp('qp','Pontos','1','number')}<label>Dificuldade<select id="qn">${NIV.map(([k,n])=>`<option value="${k}" ${k=='media'?'selected':''}>${n}</option>`).join('')}</select></label>${B('Adicionar questão','tbAdd()')}<h3>Suas questões (você pode editar tudo aqui)</h3><div id="nq">${tbHTML()}</div>${B('Ver como ele vai ver + gabarito','tbPrevia()')}${B('Enviar para ele','tbPub()','p')}<div id="pv"></div><p>O peso de cada tipo é ajustado no Boletim.</p>`)+'<h2>Notas das atividades</h2>'+tbLista2();
 const verBase=tbVer;
 tbVer=async function(){await verBase();let mud=false;(X().notas||[]).filter(n=>n.auto).forEach(n=>{const i=D.notas.findIndex(x=>x.tid===n.tid);if(i<0){D.notas.push(n);mud=true}else if((D.notas[i].auto||D.notas[i].falt)&&JSON.stringify(D.notas[i])!==JSON.stringify(n)){D.notas[i]=n;mud=true}});if(mud)save()};
 
@@ -383,4 +415,202 @@ async function apagarAviso(id){if(!confirm('Apagar este aviso?'))return;try{cons
 HELP.Avisos='Escreva um recado para ele. Aparece na aba Avisos da página dele. Não manda e-mail.';
 T.Avisos=()=>{const x=X();return S(`<h2>Postar aviso para ele</h2><p>Só aparece na página dele, na aba Avisos. Não manda e-mail.</p><label>Frase pronta (opcional)<select onchange="preencherAviso(this.value)"><option value="">Em branco, eu escrevo</option>${avisoModelos().map((m,i)=>`<option value="${i}">${E(m[0])}</option>`).join('')}</select></label><input id="avt" placeholder="Título (opcional)"><textarea id="avx" placeholder="Ex.: Fiz a devolutiva da tarefa tal. Refaz, por favor."></textarea>${B('Postar aviso','postarAviso()','p')}`)+S('<h2>Avisos postados</h2>'+(x.avisos.map(a=>`<p><b>${E(a.t||'Aviso')}</b> <small>${E(a.d)}</small><br>${E(a.x)}<br>${B('Apagar',`apagarAviso(${a.id})`)}</p>`).join('')||'Nenhum ainda.'))};
 if($('nav')){go(tab);tbVer()}
-</script></body></html>
+</script><script>
+const vazio=()=>({id:Date.now(),nome:'',tipo:'Atividade',prazo:'',tempo:'',texto:'',NQ:[],NG:[]});
+D.rasc=D.rasc||vazio();D.salvos=D.salvos||[];NQ=D.rasc.NQ;NG=D.rasc.NG;
+let tmr;
+function guardaRasc(){if(!$('pn'))return;Object.assign(D.rasc,{nome:v('pn'),tipo:v('pt'),prazo:v('pz'),tempo:v('pm'),dia:v('pdia'),texto:v('ptx'),NQ,NG});clearTimeout(tmr);tmr=setTimeout(save,500)}
+['input','change','click'].forEach(e=>$('m').addEventListener(e,()=>tab=='Atividades'&&guardaRasc()));
+function abrir(r){D.rasc=structuredClone(r);NQ=D.rasc.NQ;NG=D.rasc.NG;save();go('Atividades');scrollTo(0,0)}
+function salvarProva(){guardaRasc();if(!D.rasc.nome)return alert('Dê um título primeiro.');D.salvos=[{...structuredClone(D.rasc),orig:undefined},...D.salvos.filter(s=>s.id!==D.rasc.id)];D.quando=Date.now();save();go('Atividades');alert('Salvo!')}
+function novaProva(){if(NQ.length&&!confirm('Começar outra? O que não foi salvo se perde.'))return;abrir(vazio())}
+function abrirSalvo(i){if(NQ.length&&!confirm('Abrir este salvo? O que está na tela e não foi salvo se perde.'))return;abrir(D.salvos[i])}
+/* formato único: usado pelo texto colado, pela IA e pelos salvos antigos */
+function poe(y){const x={t:y.t,q:y.q||'',p:+y.p||1,nivel:y.nivel||'media'};if(y.img)x.img=y.img;let g=null;
+ if(y.t=='mc'){x.o=(y.o||[]).map(String);if(x.o[y.c]!=null)g={t:'mc',v:x.o[y.c]}}
+ else if(y.t=='lig'){const p=y.pares||[];x.e=p.map(a=>String(a[0]));g={t:'lig',v:p.map(a=>String(a[1]))};x.d=mistura(g.v)}
+ else if(y.t=='lac'){const r=[...String(y.frase).matchAll(/\[(.+?)\]/g)].map(m=>m[1]);x.frase=String(y.frase).replace(/\[.+?\]/g,'___');x.banco=mistura([...r,...(y.extras||[])]);g={t:'lac',v:r}}
+ else{x.t='txt';if(y.r)g={t:'txt',v:String(y.r)}}
+ NQ.push(x);NG.push(g)}
+function lerTexto(s){const out=[];let texto='';
+ s.replace(/\r/g,'').replace(/\n(?=\s*\d+\s*[.)]\s)/g,'\n\n').split(/\n\s*\n/).forEach(b=>{let l=b.split('\n').map(a=>a.trim()).filter(Boolean);if(!l.length)return;
+  if(/^texto\s*:/i.test(l[0])){texto=l.join('\n').replace(/^texto\s*:\s*/i,'');return}
+  const q=l.shift().replace(/^\d+\s*[.)]\s*/,'');let r='';
+  l=l.filter(a=>{const m=a.match(/^resposta\s*:\s*(.*)/i);if(m)r=m[1].trim();return !m});
+  if(/\[.+?\]/.test(q))return out.push({t:'lac',q:'Complete a frase',frase:q,extras:l.join(',').split(',').map(a=>a.trim()).filter(Boolean)});
+  if(l.length>1&&l.every(a=>a.includes('=')))return out.push({t:'lig',q,pares:l.map(a=>a.split('=').map(z=>z.trim()))});
+  if(l.length>1){let c=-1;const o=l.map((a,i)=>{if(/^\*|\*$/.test(a))c=i;return a.replace(/^\*\s*|\s*\*$/g,'').replace(/^[a-e]\s*\)\s*/i,'').replace(/^\*\s*/,'')});
+   if(c<0&&r)c=o.findIndex((a,i)=>norm(a)==norm(r)||norm(r)=='abcde'[i]);return out.push({t:'mc',q,o,c})}
+  out.push({t:'txt',q,r:r||l[0]||''})});
+ return{texto,qs:out}}
+const norm=s=>String(s).toLowerCase().replace(/[).]/g,'').trim();
+function recebe(r){(r.qs||[]).forEach(poe);if(r.texto)$('ptx').value=r.texto;tbNQ();guardaRasc();$('nq').scrollIntoView({behavior:'smooth'})}
+function semIA(){const t=v('cola');if(!t)return alert('Cole ou escreva as questões primeiro.');recebe(lerTexto(t));$('cola').value=''}
+const FMT='Responda só em JSON: {"texto":"","qs":[{"t":"mc","q":"","o":["","","",""],"c":0},{"t":"lig","q":"Ligue","pares":[["dog","cachorro"],["cat","gato"]]},{"t":"lac","q":"Complete","frase":"I [am] a student.","extras":["is"]},{"t":"txt","q":"","r":""}]}';
+const comIA=()=>run('st',async o=>{const t=v('cola');if(!t)throw Error('Cole suas questões primeiro.');
+ recebe(await ia(`Organize as questões abaixo no formato pedido. Mantenha os enunciados, a ordem e as alternativas da professora, sem criar questões novas. Descubra a resposta certa quando ela não marcar. ${FMT}\nQuestões:\n${t}`,true));$('cola').value='';o.textContent='Pronto! Confira as respostas certas.'});
+const criarIA=()=>run('st2',async o=>{const n=+v('qtd')||5;
+ recebe(await ia(`Crie exatamente ${n} questões de ${D.mat} sobre: ${assunto()}. Nível: ${v('niv')}. Misture os tipos. Inclua "texto" só se houver interpretação. ${FMT}`,true));o.textContent='Pronto! Confira e edite o que quiser.'});
+function paraFolha(){const er=tbConfere();if(er){alert(er);return}guardaRasc();return{nome:D.rasc.nome||'Atividade',texto:D.rasc.texto,qs:NQ.map((x,i)=>({...x,t:x.t=='lac'?'txt':x.t,q:x.t=='lac'?`${x.q}: ${x.frase} (${x.banco.join(' / ')})`:x.q,pairs:x.t=='lig'?x.e.map((e,j)=>[e,NG[i].v[j]]):undefined}))}}
+function provaPDF(){const z=paraFolha();if(z)pdf(folha(z).replace(/>(data:image[^<]+?) •/g,'><img class="mini" src="$1"> •'))}
+function gabPDF(){if(paraFolha())pdf(`<h1>Gabarito: ${E(D.rasc.nome)}</h1><ol>${NQ.map((x,i)=>`<li>${E(tbRG(x,NG[i]))}</li>`).join('')}</ol>`)}
+tbPub=async function(){guardaRasc();const r=D.rasc;if(!NQ.length||!r.nome)return alert('Dê um título e adicione questões.');const er=tbConfere();if(er)return alert(er);tbSync();
+ try{await naSala({acao:'publicar',tarefa:{...r.orig,id:r.orig?r.orig.id:Date.now(),dia:r.dia,v2:true,nome:r.nome,tipo:r.tipo,materia:D.mat,prazo:r.prazo,tempo:r.tempo,texto:r.texto,qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG}});
+ D.salvos=[{...structuredClone(r),orig:undefined},...D.salvos.filter(s=>s.id!==r.id)];abrir(vazio());alert('Enviado! A cópia ficou em Salvos.')}catch(e){alert(e.message)}};
+function abrirAntigo(i){const a=D.quiz[i];if(NQ.length&&!confirm('Abrir este salvo? O que está na tela e não foi salvo se perde.'))return;abrir({...vazio(),nome:a.nome,texto:a.texto||''});
+ (a.qs||[]).forEach(x=>poe({...x,pares:x.pairs}));save();go('Atividades')}
+const telaAntiga=T.Provas().split('<h2>Notas das atividades</h2>')[0];
+T.Atividades=()=>{const r=D.rasc,d=document.createElement('div');d.innerHTML=telaAntiga;
+ const manual=d.querySelector('#qt').closest('section').innerHTML.split('<h3>Nova questão</h3>')[1].split('<h3>Suas questões')[0];
+ const salvos=D.salvos.map((s,i)=>`<p>${B(E(s.nome),`abrirSalvo(${i})`)} <small>${s.NQ.length} questões</small> ${B('✕',`confirm('Apagar?')&&(D.salvos.splice(${i},1),save(),go(tab))`)}</p>`).join('')+D.quiz.map((a,i)=>a.qs?.length?`<p>${B(E(a.nome),`abrirAntigo(${i})`)} <small>${a.qs.length} questões</small> ${B('✕',`confirm('Apagar?')&&(D.quiz.splice(${i},1),save(),go(tab))`)}</p>`:'').join('');
+ return S(`<details><summary><b>📁 Salvos</b> (toque para abrir)</summary>${salvos||'<p>Nenhum ainda.</p>'}</details>${B('+ Começar nova','novaProva()')}`)+
+ S(`<h2>1. Dados</h2>${inp('pn','Título',r.nome)}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova'],r.tipo)}</select></label>${inp('pdia','Dia no calendário',r.dia,'date')}${inp('pz','Entregar até',r.prazo,'date')}${inp('pm','Tempo em minutos (opcional)',r.tempo,'number')}<label>Texto para ler (opcional)<textarea id="ptx">${E(r.texto)}</textarea></label>`)+
+ S(`<h2>2. Colocar questões</h2><label>Escreva ou cole as suas<textarea id="cola" style="min-height:220px" placeholder="1) I ___ a student.&#10;*am&#10;is&#10;are&#10;&#10;2) Ligue&#10;dog = cachorro&#10;cat = gato&#10;&#10;3) She [is] happy.&#10;&#10;4) How are you?&#10;Resposta: I am fine"></textarea></label><p class="dica">Deixe uma linha em branco entre as questões. O * marca a certa.</p>${B('Montar sem IA','semIA()','p')}${B('Montar com IA','comIA()')}<div id="st"></div>
+ <details><summary>A IA cria por assunto</summary>${seletor()}<label>Quantas<input id="qtd" type="number" value="6"></label><label>Nível<select id="niv">${opts(['fácil','médio','difícil'],'médio')}</select></label>${B('Criar com IA','criarIA()','p')}<div id="st2"></div></details>
+ <details><summary>Uma por uma (figura, áudio, fala)</summary>${manual}</details>`)+
+ S(`<h2>3. Conferir e editar</h2><div id="nq">${tbHTML()}</div>`)+
+ S(`<h2>4. Salvar e enviar</h2>${B('Salvar','salvarProva()')}${B('Ver como ele vai ver','tbPrevia()')}${B('Prova em PDF','provaPDF()')}${B('Gabarito em PDF','gabPDF()')}${B('Enviar para ele','tbPub()','p')}<div id="pv"></div>`)};
+T.Provas=()=>'<h2>Notas das atividades</h2>'+(tbLista2()||'<p>Nada enviado ainda.</p>');
+HELP.Atividades='Coloque as questões, confira as respostas e envie. A correção das entregas fica na aba Provas.';
+if($('nav'))go(tab);
+</script>
+<script>
+let sem=0;
+const iso=d=>d.toLocaleDateString('sv'),dm=d=>String(d).split('-').reverse().join('/');
+function grade(lista,prox,botoes,muda){const h=new Date(),ini=new Date(h.getFullYear(),h.getMonth(),h.getDate()-h.getDay()+sem*7);
+ let out=`<section><button onclick="sem--;${muda}">‹ Semana</button><button onclick="sem=0;${muda}">Hoje</button><button onclick="sem++;${muda}">Semana ›</button></section>`;
+ for(let i=0;i<7;i++){const d=new Date(ini);d.setDate(d.getDate()+i);const k=iso(d),it=[];
+  lista.filter(t=>t.tipo=='Agenda'&&t.dia==k).forEach(t=>it.push(`🎓 Aula ${E(t.hora)} ${E(t.nome)} ${String(t.link||'').startsWith('http')?`<a href="${E(t.link)}" target="_blank" rel="noopener">Entrar</a>`:E(t.link||'')} ${botoes(t)}`));
+  if(prox?.data==k)it.push(`🎓 Aula ${E(prox.hora)} ${E(prox.assunto)}`);
+  lista.filter(t=>t.tipo!='Agenda'&&t.dia==k).forEach(t=>it.push(`📝 ${E(t.nome)} ${botoes(t)}`));
+  lista.filter(t=>t.tipo!='Agenda'&&t.prazo==k).forEach(t=>it.push(`⏰ Prazo: ${E(t.nome)}`));
+  out+=`<section${k==iso(h)?' style="border-color:var(--red)"':''}><h3>${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][i]}, ${dm(k).slice(0,5)}${k==iso(h)?' (hoje)':''}</h3>${it.map(x=>`<p>${x}</p>`).join('')||'<small>Nada marcado.</small>'}</section>`}
+ return out}
+const enviadas=()=>(D.tar||[]).filter(t=>!t.excluida);
+function editar(id){const t=structuredClone(D.tar.find(t=>t.id===id));
+ if((D.caixa||[]).some(r=>r.id===id)&&!confirm('Ele já entregou. Editar não recalcula a nota já dada. Continuar?'))return;
+ if(NQ.length&&!confirm('O que está na tela de montar e não foi salvo se perde. Continuar?'))return;
+ const ng=t.qs.map((x,i)=>{if(x.t=='img'||x.t=='dis')x.t='txt';x.nivel=t.niv?.[i]||'media';const g=t.gab?.[i]||null;return x.t=='lig'&&!g?{t:'lig',v:x.e.map(()=>'')}:g});
+ abrir({id:t.id,orig:t,nome:t.nome,tipo:t.tipo,prazo:t.prazo||'',tempo:t.tempo||'',dia:t.dia||'',texto:t.texto||'',NQ:t.qs,NG:ng})}
+async function apagar(id){const t=D.tar.find(t=>t.id===id);if(!confirm('Apagar "'+t.nome+'"? Some para ele. Nota já dada continua no boletim.'))return;
+ try{await naSala({acao:'publicar',tarefa:{...t,de:'9999-12-31',excluida:true}});go(tab)}catch(e){alert(e.message)}}
+let botoes=t=>(t.qs?.length?B('Editar',`editar(${t.id})`):'')+B('Apagar',`apagar(${t.id})`);
+async function marcar(){const dia=v('cdia');if(!dia||!v('cas'))return alert('Preencha o dia e o assunto.');
+ try{const n=Math.min(12,Math.max(1,+v('crep')||1)),base=Date.now();
+  for(let i=0;i<n;i++){const d=new Date(dia+'T12:00');d.setDate(d.getDate()+7*i);await naSala({acao:'publicar',tarefa:{id:base+i,tipo:'Agenda',nome:v('cas'),dia:iso(d),hora:v('chora'),link:v('clink'),qs:[]}})}go(tab)}catch(e){alert(e.message)}}
+async function atualizarCal(){try{await naSala({acao:'ver'});go(tab)}catch(e){alert(e.message)}}
+T['Calendário']=()=>S(B('Atualizar','atualizarCal()')+`<details><summary><b>+ Marcar aula</b></summary>${inp('cdia','Dia','','date')}${inp('chora','Hora','','time')}${inp('cas','Assunto')}${inp('clink','Link da chamada (opcional)')}${inp('crep','Repetir por quantas semanas','1','number')}${B('Marcar','marcar()','p')}</details>`)+grade(enviadas(),X().aula,botoes,'go(tab)');
+const provasAntes=T.Provas;
+T.Provas=()=>S('<h2>Enviadas</h2>'+(enviadas().filter(t=>!['Agenda','Flashcards'].includes(t.tipo)).map(t=>`<p><b>${E(t.nome)}</b><br>${botoes(t)}</p>`).join('')||'<p>Toque em Atualizar no Calendário para carregar.</p>'))+provasAntes();
+if($('nav'))go(tab);
+</script>
+<script>
+D.erros=D.erros||{};D.fc=D.fc||{nome:'',txt:''};
+function juntaErros(){const notas={};[...D.notas,...(X().notas||[])].forEach(n=>notas[n.tid]=n);let mudou=false;
+ Object.values(notas).forEach(n=>(n.itens||[]).forEach((x,i)=>{const k=n.tid+'_'+i,t=(D.tar||[]).find(t=>t.id===n.tid),qs=t?.qs?.[i];
+  if(+x.pts>=+x.max){if(D.erros[k]){delete D.erros[k];mudou=true}return}
+  if(!qs||D.erros[k]?.d===n.d&&D.erros[k]?.resp===x.resp)return;
+  const c=t.tipo=='Jogo'&&t.cards[i],qx=c?{t:'txt',q:`Como se diz “${c.pt||c.img}” em inglês?`,p:1}:qs,g=c?{t:'txt',v:c.en}:t.gab?.[i]||null;D.erros[k]={q:qx.q,resp:x.resp,d:n.d,assunto:n.assunto||n.nome,x:qx,g,certo:g?tbRG(qx,g):''};mudou=true}));
+ if(mudou){D.quando=Date.now();save()}}
+const marcadas=()=>[...document.querySelectorAll('[name=er]:checked')].map(e=>D.erros[e.value]);
+const marcaTodas=()=>document.querySelectorAll('[name=er]').forEach(e=>e.checked=true);
+function revisao(jogo){const l=marcadas();if(!l.length)return alert('Marque pelo menos uma questão.');
+ let pares;if(jogo){pares=l.filter(e=>e.g&&['mc','txt'].includes(e.g.t)).map(e=>[e.q,e.g.v]);if(pares.length<2||new Set(pares.map(p=>p[1])).size<pares.length)return alert('Para o jogo, marque 2 ou mais questões de alternativa ou escrita, com respostas diferentes.')}
+ if(NQ.length&&!confirm('O que está na tela de montar e não foi salvo se perde. Continuar?'))return;
+ abrir({...vazio(),nome:jogo?'Jogo de revisão':'Provinha de revisão',tipo:'Quiz'});
+ if(jogo)poe({t:'lig',q:'Ligue cada pergunta à resposta',pares});
+ else l.forEach(e=>{const x=structuredClone(e.x);if(x.t=='img'||x.t=='dis')x.t='txt';NQ.push(x);let g=structuredClone(e.g);if(x.t=='lig'&&!g)g={t:'lig',v:x.e.map(()=>'')};NG.push(g)});
+ save();go('Atividades')}
+function viraCartoes(){const l=marcadas();if(!l.length)return alert('Marque pelo menos uma questão.');
+ D.fc.txt=[D.fc.txt,...l.map(e=>e.q.replace(/=/g,':')+' = '+(e.certo||'escreva a resposta'))].filter(Boolean).join('\n');D.fc.nome=D.fc.nome||'Revisão';save();go('Flashcards')}
+async function atualizaRev(){try{D.x=(await naSala({acao:'ver'})).extra;save();go(tab)}catch(e){alert(e.message)}}
+T['Revisão']=()=>{juntaErros();const l=Object.entries(D.erros),g={};l.forEach(([k,e])=>(g[e.assunto]??=[]).push([k,e]));
+ return S(`<h2>Lacunas dele</h2>${B('Atualizar','atualizaRev()')}${Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([a,i])=>`<p><b>${E(a)}</b>: ${i.length} erro(s)</p>`).join('')||'<p>Nenhum erro corrigido ainda.</p>'}<label>Minhas anotações (o que pegar firme)<textarea onchange="D.fracos=this.value;D.quando=Date.now();save()">${E(D.fracos)}</textarea></label>`)+
+ (l.length?S(`<h2>Questões que ele errou</h2>${B('Marcar todas','marcaTodas()')}${Object.entries(g).map(([a,i])=>`<h3>${E(a)}</h3>`+i.map(([k,e])=>`<label style="font-weight:400"><input type="checkbox" name="er" value="${k}"> <b>${E(e.q)}</b><br><small>Ele: ${E(e.resp)||'(em branco)'} · Certo: ${E(e.certo)||'você corrige'}</small></label>`).join('')).join('')}<p>${B('Fazer provinha','revisao()','p')}${B('Jogo de ligar','revisao(true)')}${B('Virar flashcards','viraCartoes()')}</p>`):'')};
+const baralhos=()=>(D.tar||[]).filter(t=>t.tipo=='Flashcards'&&!t.excluida);
+const cartoes=()=>D.fc.txt.split('\n').map(l=>{const i=l.indexOf('=');return i<0?null:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(c=>c&&c[0]&&c[1]);
+async function mandaCartoes(){const c=cartoes();if(!D.fc.nome||!c.length)return alert('Dê um nome e escreva ao menos um cartão: frente = verso');
+ try{await naSala({acao:'publicar',tarefa:{id:D.fc.id||Date.now(),tipo:'Flashcards',nome:D.fc.nome,qs:[],cards:c}});D.fc={nome:'',txt:''};save();go(tab);alert('Enviado!')}catch(e){alert(e.message)}}
+function editaBaralho(id){const t=baralhos().find(t=>t.id===id);if(D.fc.txt&&!confirm('Trocar o que está escrito?'))return;D.fc={id,nome:t.nome,txt:t.cards.map(c=>c.join(' = ')).join('\n')};save();go(tab)}
+function previaCartoes(){$('fcp').innerHTML=cartoes().map(c=>`<details style="border:3px dashed #f48fb1;border-radius:20px;padding:18px;margin:8px 0;text-align:center"><summary>🌸 ${E(c[0])}</summary><h2>${E(c[1])} 💗</h2></details>`).join('')}
+T.Flashcards=()=>S(`<h2>Flashcards 🌸</h2><label>Nome<input value="${E(D.fc.nome)}" oninput="D.fc.nome=this.value;save()"></label><label>Um cartão por linha<textarea style="min-height:180px" placeholder="🍎 apple = maçã&#10;🐶 dog = cachorro" oninput="D.fc.txt=this.value;save()">${E(D.fc.txt)}</textarea></label>${B('Ver como fica','previaCartoes()')}${B('Enviar para ele','mandaCartoes()','p')}<div id="fcp"></div>`)+
+ S('<h2>Enviados</h2>'+(baralhos().map(t=>`<p><b>${E(t.nome)}</b> (${t.cards.length}) ${B('Editar',`editaBaralho(${t.id})`)}${B('Apagar',`apagar(${t.id})`)}</p>`).join('')||'Nenhum ainda.'));
+if($('nav'))go(tab);
+</script>
+<script>
+const JOGOS={cartas:'🌸 Flashcards',memoria:'🧠 Memória',erro:'🔍 Ache o erro',caca:'🔤 Caça-palavras',letras:'🧩 Monte a palavra',ouvir:'🎧 Ouça e escolha',escrever:'✏️ Escreva em inglês'};
+let G;
+const emb=l=>[...l].sort(()=>Math.random()-.5);
+const fig=c=>String(c.img||'').startsWith('data:')?`<img src="${E(c.img)}" alt="" style="max-width:100%;max-height:90px">`:`<div style="font-size:2.6rem">${E(c.img)||''}</div>`;
+const dica=c=>c.img?fig(c):`<h3>${E(c.pt)}</h3>`;
+const carta=(h,cor,f='',ex='')=>`<div onclick="${f}" style="display:grid;place-items:center;align-content:center;text-align:center;min-height:110px;padding:8px;border-radius:20px;border:4px solid #fff;box-shadow:0 3px 10px #0002;background:${E(cor||'#ffd6e7')};color:#3b1026;cursor:pointer;overflow-wrap:anywhere;${ex}">${h}</div>`;
+const gradeC=h=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px">${h}</div>`;
+const tela=h=>{$(G.el).innerHTML=`<section><h2>${JOGOS[G.j]} · ${E(G.nome)}</h2>${h}<p>${G.d.nota?'<button onclick="entregaJogo()">Entregar</button>':'<button onclick="abreJogo(G.d,G.el)">Recomeçar</button>'}</p></section>`};
+const fala=t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)};
+const marca=(c,ok,txt)=>{if(!G.res.has(c))G.res.set(c,ok?'✔ certo':'✘ '+(txt||'errou'))};
+const confere=()=>{G.fim=true;G.e.forEach((x,i)=>marca(x.c,x.mau==G.sel.includes(i)));joga()};
+const limpa=s=>String(s).normalize('NFD').replace(/[^a-z]/gi,'').toUpperCase();
+function abreJogo(d,el){const all=d.cards.map(c=>Array.isArray(c)?{en:c[0],pt:c[1]}:c),j=d.jogo||'cartas',l=emb(all).slice(0,+d.n||all.length);
+ G={res:new Map(),d,el,j,nome:d.nome,all,l,i:0,ok:0,vira:false,sel:[],fim:false};
+ if(j=='memoria')G.m=emb(l.flatMap((c,k)=>[{k,h:`<b>${E(c.en)}</b>`,cor:c.cor},{k,h:dica(c),cor:c.cor}]));
+ if(j=='erro'){const tem=l.some(c=>c.err);G.e=l.map((c,i)=>{let t=c.en;if(tem)t=c.err||c.en;else if(l.length>1&&(i%2==0))t=l[(i+1)%l.length].en;return{c,t,mau:limpa(t)!=limpa(c.en)}})}
+ if(j=='caca')montaCaca();joga()}
+function joga(){const c=G.l[G.i];
+ if(G.j=='memoria')return tela(gradeC(G.m.map((x,i)=>x.feito||G.sel.includes(i)?carta(x.h,x.cor):carta('<div style="font-size:2rem">🎀</div>','#f48fb1',`virar(${i})`)).join(''))+(G.m.every(x=>x.feito)?'<h2>🎉 Achou todos os pares!</h2>':''));
+ if(G.j=='erro')return tela('<p>Toque em tudo que estiver <b>errado</b> e depois confira.</p>'+gradeC(G.e.map((x,i)=>carta(`${dica(x.c)}<b>${E(x.t)}</b>${G.fim?`<small>${x.mau?'✘ é '+E(x.c.en):'✔ certo'}</small>`:''}`,x.c.cor,`marcaErro(${i})`,G.sel.includes(i)?'outline:5px solid #c2255c':'')).join(''))+(G.fim?`<h2>${G.e.filter((x,i)=>x.mau==G.sel.includes(i)).length} de ${G.e.length} 💗</h2>`:'<button onclick="confere()">Conferir</button>'));
+ if(G.j=='caca')return tela(`<p>Toque na primeira e na última letra.</p><div style="display:grid;grid-template-columns:repeat(${G.t},1fr);gap:2px">${G.g.map((r,y)=>r.map((ch,x)=>`<div onclick="letra(${x},${y})" style="aspect-ratio:1;display:grid;place-items:center;font-weight:800;border-radius:6px;cursor:pointer;color:#3b1026;background:${G.pint[x+','+y]||(G.a&&G.a[0]==x&&G.a[1]==y?'#f48fb1':'#fff0f6')}">${ch}</div>`).join('')).join('')}</div>`+gradeC(G.w.map(w=>carta(dica(w.c)+(w.achou?`<b>${E(w.c.en)} ✔</b>`:''),w.c.cor)).join(''))+(G.w.every(w=>w.achou)?'<h2>🎉 Achou tudo!</h2>':''));
+ if(!c)return tela(`<h2>🎉 Fim! ${G.j=='cartas'?'Você estudou tudo':G.ok+' de '+G.l.length} 💗</h2>`);
+ const p=`<p>${G.i+1} de ${G.l.length}</p>`;
+ if(G.j=='cartas')return tela(p+carta(G.vira?`<h2>${E(c.en)}</h2><p>${E(c.pt)}</p>`:`${dica(c)}<small>pense em inglês e toque para virar</small>`,c.cor,'G.vira=!G.vira;joga()','min-height:220px')+'<button onclick="marca(G.l[G.i],false);G.l.push(G.l[G.i]);passa()">Ainda não</button><button onclick="marca(G.l[G.i],true);passa()">Já sei ✓</button><button onclick="fala(G.l[G.i].en)">🔊</button>');
+ if(G.j=='ouvir'){const op=emb([c,...emb(G.all.filter(x=>x.en!=c.en)).slice(0,3)]);G.op=op;return tela(p+'<button onclick="fala(G.l[G.i].en)">🔊 Ouvir</button>'+gradeC(op.map((o,k)=>carta(dica(o),o.cor,`responde(G.op[${k}].en)`)).join(''))+'<p id="fb"></p>')}
+ const letras=G.j=='letras'?emb([...c.en]):null;G.esc='';G.letras=letras;
+ tela(p+carta(dica(c)+(c.img?`<small>${E(c.pt)}</small>`:''),c.cor)+(letras?'<h2 id="esc">…</h2>'+letras.map((x,k)=>`<button onclick="G.esc+=G.letras[${k}];this.disabled=true;$('esc').textContent=G.esc">${x==' '?'␣':E(x)}</button>`).join('')+'<br><button onclick="joga()">Apagar</button>':'<input id="resp" autocomplete="off" autocapitalize="off" placeholder="em inglês">')+`<button onclick="responde(G.letras?G.esc:$('resp').value)">Conferir</button><p id="fb"></p>`)}
+function passa(){G.i++;G.vira=false;joga()}
+function responde(r){if(G.trava)return;G.trava=true;const c=G.l[G.i],certo=limpa(r)==limpa(c.en);marca(c,certo,'escreveu '+(r||'nada'));if(certo)G.ok++;else G.l.length<30&&G.l.push(c);$('fb').textContent=certo?'✔ Isso! 💗':'✘ Era: '+c.en+' (volta já já)';fala(c.en);setTimeout(()=>{G.trava=false;passa()},1600)}
+function virar(i){if(G.sel.length>1||G.sel.includes(i))return;G.sel.push(i);joga();if(G.sel.length<2)return;const[a,b]=G.sel.map(k=>G.m[k]);setTimeout(()=>{if(a.k==b.k){a.feito=b.feito=true;marca(G.l[a.k],true)}G.sel=[];joga()},a.k==b.k?400:1100)}
+function marcaErro(i){if(G.fim)return;G.sel=G.sel.includes(i)?G.sel.filter(k=>k!=i):[...G.sel,i];joga()}
+function montaCaca(){const w=G.l.map(c=>({c,s:limpa(c.en)})).filter(w=>w.s.length>1&&w.s.length<=11).slice(0,8),t=Math.max(8,...w.map(w=>w.s.length+1)),g=[...Array(t)].map(()=>Array(t).fill(''));
+ G.w=w.filter(o=>{for(let n=0;n<200;n++){const[dx,dy]=[[1,0],[0,1],[1,1]][n%3],x=Math.random()*(t-(o.s.length-1)*dx)|0,y=Math.random()*(t-(o.s.length-1)*dy)|0;if([...o.s].every((ch,i)=>[ch,''].includes(g[y+dy*i][x+dx*i]))){[...o.s].forEach((ch,i)=>g[y+dy*i][x+dx*i]=ch);o.ini=[x,y];o.fim=[x+dx*(o.s.length-1),y+dy*(o.s.length-1)];return true}}return false});
+ G.g=g.map(r=>r.map(ch=>ch||String.fromCharCode(65+Math.random()*26|0)));G.t=t;G.pint={};G.a=null}
+function letra(x,y){if(!G.a){G.a=[x,y];return joga()}const k=[...G.a,x,y].join(),w=G.w.find(w=>[...w.ini,...w.fim].join()==k);if(w){w.achou=true;marca(w.c,true);const n=w.s.length-1;for(let i=0;i<=n;i++)G.pint[(w.ini[0]+(w.fim[0]-w.ini[0])/n*i)+','+(w.ini[1]+(w.fim[1]-w.ini[1])/n*i)]=w.c.cor||'#f8a5c2';fala(w.c.en)}G.a=null;joga()}
+D.jg=D.jg||{nome:D.fc.nome||'',jogo:'cartas',n:'',cards:cartoes().map(c=>({en:c[0],pt:c[1]}))};
+const nova=(en='',pt='',img='')=>({en,pt,img,cor:'#ffd6e7',err:''});
+const jg=(k,val)=>{D.jg[k]=val;save()},jc=(i,k,val)=>{D.jg.cards[i][k]=val;save()};
+const redes=()=>{save();go('Jogos')};
+async function jimg(i,f){try{jc(i,'img',await reduz(f,220,'image/jpeg'));redes()}catch(e){alert(e.message)}}
+viraCartoes=function(){const l=marcadas();if(!l.length)return alert('Marque pelo menos uma questão.');l.forEach(e=>D.jg.cards.push(nova(e.certo,e.q)));redes()};
+const jogoIA=()=>run('jst',async()=>{const t=v('jtema');if(!t)throw Error('Escreva o tema.');const r=await ia(`Crie ${+D.jg.n||8} cartinhas em inglês sobre "${t}". "en" curta, "pt" tradução, "img" um emoji que represente, "err" um nome em inglês ERRADO em metade delas e vazio nas outras. JSON: {"cards":[{"en":"","pt":"","img":"","err":""}]}`,true);r.cards.forEach(c=>D.jg.cards.push({...nova(),...c}));redes()});
+const pronto=()=>{const c=D.jg.cards.filter(c=>c.en.trim()&&(c.pt.trim()||c.img));if(!D.jg.nome||c.length<2){alert('Dê um nome e complete ao menos 2 cartinhas (inglês e tradução ou figura).');return}return{...D.jg,cards:c}};
+const testaJogo=()=>{const d=pronto();if(d){abreJogo(d,'jgp');$('jgp').scrollIntoView()}};
+async function mandaJogo(){const d=pronto();if(!d)return;try{await naSala({acao:'publicar',tarefa:{...d,id:d.id||Date.now(),tipo:'Flashcards',qs:[]}});D.jg={nome:'',jogo:'cartas',n:'',cards:[]};redes();alert('Enviado!')}catch(e){alert(e.message)}}
+function editaJogo(id){const t=baralhos().find(t=>t.id===id);if(D.jg.cards.length&&!confirm('Trocar o que está no editor?'))return;D.jg={id,nome:t.nome,jogo:t.jogo||'cartas',n:t.n||'',cards:t.cards.map(c=>Array.isArray(c)?nova(c[0],c[1]):{...c})};redes();scrollTo(0,0)}
+delete T.Flashcards;
+T.Jogos=()=>{const d=D.jg;return S(`<h2>Criar jogo</h2><label>Nome<input value="${E(d.nome)}" oninput="jg('nome',this.value)"></label><label>Jogo<select onchange="jg('jogo',this.value)">${Object.entries(JOGOS).map(([k,n])=>`<option value="${k}" ${k==d.jogo?'selected':''}>${n}</option>`).join('')}</select></label><label>Quantas cartinhas entram (vazio = todas)<input type="number" min="2" value="${E(d.n)}" oninput="jg('n',this.value)"></label><input id="jtema" placeholder="Tema para a IA, ex.: frutas">${B('Criar cartinhas com IA','jogoIA()')}<div id="jst"></div>`)+
+ S(`<h2>Cartinhas</h2>${d.cards.map((c,i)=>{const inpC=(k,p)=>`<input placeholder="${p}" value="${E(k=='img'&&String(c.img).startsWith('data:')?'':c[k])}" oninput="jc(${i},'${k}',this.value)">`;return `<div style="border:5px solid ${E(c.cor)};border-radius:20px;padding:10px;margin:10px 0">${fig(c)}${inpC('en','Em inglês')}${inpC('pt','Tradução')}${inpC('img','Emoji')}${d.jogo=='erro'?inpC('err','Nome errado (vazio = está certa)'):''}<label>Foto<input type="file" accept="image/*" onchange="jimg(${i},this.files[0])"></label><label>Cor <input type="color" value="${E(c.cor)}" onchange="jc(${i},'cor',this.value);redes()"></label>${B('Apagar',`D.jg.cards.splice(${i},1);redes()`)}</div>`}).join('')}${B('+ Cartinha','D.jg.cards.push(nova());redes()')}<p>${B('Jogar para testar','testaJogo()')}${B('Enviar para ele','mandaJogo()','p')}</p>`)+'<div id="jgp"></div>'+
+ S('<h2>Enviados</h2>'+(baralhos().map(t=>`<p><b>${E(t.nome)}</b> <small>${JOGOS[t.jogo||'cartas']}</small> ${B('Editar',`editaJogo(${t.id})`)}${B('Apagar',`apagar(${t.id})`)}</p>`).join('')||'Nenhum ainda.'))};
+if($('nav'))go(tab);
+</script>
+<script>
+D.jogos=D.jogos||[];
+const entregaJogo=()=>alert('Teste: na página dele, aqui o resultado é enviado para você.');
+function guardaJogo(){if(!D.jg.nome)return alert('Dê um nome.');D.jg.local=D.jg.local||Date.now();D.jogos=[structuredClone(D.jg),...D.jogos.filter(j=>j.local!==D.jg.local)];D.quando=Date.now();redes();alert('Guardado. Envie quando quiser.')}
+const abreGuardado=i=>{if(D.jg.cards.length&&!confirm('Trocar o que está no editor?'))return;D.jg=structuredClone(D.jogos[i]);redes();scrollTo(0,0)};
+mandaJogo=async function(){const d=pronto();if(!d)return;const modo=d.modo||'auto',vale=modo!='livre';
+ let cards=d.cards;if(vale){cards=emb(cards).slice(0,+d.n||cards.length);if(d.jogo=='caca'&&cards.some(c=>limpa(c.en).length<2||limpa(c.en).length>11||cards.length>8))return alert('No caça-palavras com nota: até 8 palavras, de 2 a 11 letras.')}
+ const t={id:d.id||Date.now(),tipo:vale?'Jogo':'Flashcards',nome:d.nome,assunto:d.nome,materia:D.mat,jogo:d.jogo,cards,n:vale?'':d.n,nota:vale,qs:vale?cards.map(c=>({t:'txt',q:`${c.en} = ${c.pt||c.img}`,p:1})):[],gab:cards.map(c=>modo=='auto'?{t:'txt',v:'✔ certo'}:null)};
+ try{await naSala({acao:'publicar',tarefa:t});D.jg={nome:'',jogo:'cartas',n:'',cards:[]};redes();alert('Enviado!')}catch(e){alert(e.message)}};
+editaJogo=function(id){const t=D.tar.find(t=>t.id===id);if(D.jg.cards.length&&!confirm('Trocar o que está no editor?'))return;
+ const respondeu=(D.caixa||[]).some(r=>r.id===id);
+ D.jg={id:respondeu?undefined:id,nome:t.nome,jogo:t.jogo||'cartas',n:t.n||'',modo:!t.nota?'livre':t.gab?.[0]?'auto':'eu',cards:t.cards.map(c=>Array.isArray(c)?nova(c[0],c[1]):{...c})};redes();scrollTo(0,0)};
+const botoesAntes=botoes;
+botoes=t=>t.tipo=='Jogo'?B('Editar',`editaJogo(${t.id})`)+B('Apagar',`apagar(${t.id})`):botoesAntes(t);
+const jogosAntes=T.Jogos;
+T.Jogos=()=>jogosAntes().replace('<div id="jst"></div>',`<div id="jst"></div><label>Como vale<select onchange="jg('modo',this.value)">${[['auto','Uma vez, nota automática'],['eu','Uma vez, eu dou a nota'],['livre','Treino livre, sem nota']].map(([k,n])=>`<option value="${k}" ${k==(D.jg.modo||'auto')?'selected':''}>${n}</option>`).join('')}</select></label>`).replace('Enviar para ele</button>',`Enviar para ele</button>${B('Guardar para depois','guardaJogo()')}`)+
+ S('<h2>Guardados (ele não vê)</h2>'+(D.jogos.map((j,i)=>`<p>${B(E(j.nome),`abreGuardado(${i})`)} ${B('✕',`confirm('Apagar?')&&(D.jogos.splice(${i},1),redes())`)}</p>`).join('')||'Nenhum.'))+
+ S('<h2>Jogos com nota</h2><p>Corrija na aba Provas.</p>'+((D.tar||[]).filter(t=>t.tipo=='Jogo'&&!t.excluida).map(t=>`<p><b>${E(t.nome)}</b> · ${(D.caixa||[]).some(r=>r.id===t.id)?'ele já jogou ✓':'esperando'} ${botoes(t)}</p>`).join('')||'Nenhum.'));
+/* sugere os pontos quando é você quem dá a nota */
+const itensAntes=tbItens;
+tbItens=(t,r,k)=>{if(t.tipo=='Jogo'&&!r.auto?.some(x=>x!=null))r.auto=r.a.map(a=>String(a).startsWith('✔')?1:0);return itensAntes(t,r,k)};
+if($('nav'))go(tab);
+</script>
+</body></html>

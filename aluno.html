@@ -54,10 +54,10 @@ const nota=n=>`<p><b>${E(n.nome)}</b> (${E(n.tp)}): <b>${E(n.nota)}</b>/100</p>$
 let relogio;
 function situacao(){const c={corte:70,pesos:{},...D.perfil},p=Object.values(D.pres),f=p.length?Math.round(100*p.filter(x=>x=='Falta').length/p.length):0;let s=0,w=0;D.notas.forEach(x=>{const k=c.pesos[x.tp]??1;s+=x.nota*k;w+=k});const m=w?Math.round(s/w):null;return `<section><h2>${m==null?'Sem notas ainda':m>=c.corte&&f<25?'Aprovado':'Reprovado até agora'}</h2><p>Média ${m??'-'} (mínimo ${c.corte}). Faltas ${f}% (precisa ser menos de 25%).</p></section>`}
 function assuntos(){const c={corte:70,pesos:{},...D.perfil},g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).push(x));return '<section><h2>Por assunto</h2>'+Object.entries(g).map(([k,l])=>{let s=0,w=0;l.forEach(x=>{const p=c.pesos[x.tp]??1;s+=x.nota*p;w+=p});const m=Math.round(s/(w||1));return `<p>${E(k)}: <b>${m}</b>, ${m>=c.corte?'aprovado':'repetir'}</p>`}).join('')+'</section>'}
-const info=t=>['Resumo de aula','Aviso'].includes(t.tipo);
+const info=t=>['Resumo de aula','Aviso','Agenda','Flashcards'].includes(t.tipo);
 function ir(a){aba=a;z=null;$('n').innerHTML=['Mural','Atividades','Notas','Presença'].map(x=>`<button onclick="ir('${x}')">${x==a?'<b>'+x+'</b>':x}</button>`).join('')+'<button onclick="carregar()">Atualizar</button><button onclick="trocar()">Senha</button><button onclick="sair()">Sair</button>';
 let h='';
-if(a=='Mural')h=`<section><h2>Seu nível: ${E(D.perfil?.nivel||'A1')}</h2></section>`+D.tarefas.filter(info).map(t=>`<section><h3>${E(t.nome)}</h3><small>${E(t.materia)}, ${E(t.tipo)}</small><p class="t">${L(t.texto)}</p>${anexos(t.anexos)}</section>`).join('');
+if(a=='Mural')h=`<section><h2>Seu nível: ${E(D.perfil?.nivel||'A1')}</h2></section>`+D.tarefas.filter(t=>info(t)&&!['Agenda','Flashcards'].includes(t.tipo)).map(t=>`<section><h3>${E(t.nome)}</h3><small>${E(t.materia)}, ${E(t.tipo)}</small><p class="t">${L(t.texto)}</p>${anexos(t.anexos)}</section>`).join('');
 if(a=='Atividades')h=D.tarefas.map((t,i)=>{if(info(t))return'';const n=D.notas.filter(n=>n.tid==t.id).pop(),f=D.feitas.includes(t.id);return `<section><h3>${E(t.nome)}</h3><small>${E(t.materia)}${t.prazo?', entregar até '+E(t.prazo.split('-').reverse().join('/')):''}</small><p><i>${E(t.apoio)}</i></p><p>${n?'Devolvida com nota '+E(n.nota):f?(+t.tempo?(tentou(t)>=2?'As duas chances foram entregues ✓':'Chance 1 de 2 entregue ✓. A 2ª chance é opcional.'):'Entregue ✓'):t.prazo&&t.prazo<D.hoje?'Atrasada':'Pendente'}</p>${n?detalhe(n):''}${(!n||n.falt)&&!(+t.tempo&&tentou(t)>=2)?`<button onclick="abrir(${i})">${+t.tempo&&tentou(t)?'Fazer a 2ª chance':f?'Refazer entrega':'Abrir'}</button>`:''}</section>`}).join('');
 if(a=='Notas')h=situacao()+assuntos()+[...new Set(D.notas.map(n=>n.m))].map(m=>`<section><h2>${E(m)}</h2>${D.notas.filter(n=>n.m==m).map(nota).join('')}</section>`).join('');
 if(a=='Presença')h=`<section><button onclick="carregar({acao:'presenca'})">Marcar presença de hoje</button>${Object.entries(D.pres).sort().reverse().map(([d,v])=>`<p>${E(d)}: ${E(v)}</p>`).join('')}</section>`;
@@ -88,7 +88,7 @@ const novosAv=a=='Avisos'?0:x.avisos.filter(v=>!vistos.includes(v.id)).length;
 ['Avisos','Materiais','Palavras','Dúvidas'].forEach(n=>$('n').children[4].insertAdjacentHTML('beforebegin',`<button onclick="ir('${n}')">${n==a?'<b>'+n+'</b>':n}${n=='Avisos'&&novosAv?' 🔔'+novosAv:''}</button>`));
 if(a=='Avisos')$('m').innerHTML=x.avisos.map(v=>`<section><h3>${selo(v.id)}${E(v.t||'Aviso')}</h3><small>${E(v.d)}</small><p class="t">${L(v.x)}</p></section>`).join('')||'<section>Nenhum aviso por enquanto.</section>';
 if(a=='Mural'&&novosAv)$('m').insertAdjacentHTML('afterbegin',`<section><h2>🔔 Você tem ${novosAv} aviso${novosAv>1?'s':''} novo${novosAv>1?'s':''}</h2><button onclick="ir('Avisos')">Ver avisos</button></section>`);
-if(a=='Mural'){D.tarefas.filter(info).forEach((t,i)=>document.querySelectorAll('#m h3')[i].insertAdjacentHTML('afterbegin',selo(t.id)));const p=x.aula;if(p?.data)$('m').insertAdjacentHTML('afterbegin',`<section><h2>Próxima aula</h2><p><b>${E(p.data.split('-').reverse().join('/'))} ${E(p.hora)}</b><br>${E(p.assunto)}</p><p class="t">${L(p.link)}</p></section>`)}
+if(a=='Mural'){D.tarefas.filter(t=>info(t)&&!['Agenda','Flashcards'].includes(t.tipo)).forEach((t,i)=>document.querySelectorAll('#m h3')[i].insertAdjacentHTML('afterbegin',selo(t.id)));const p=x.aula;if(p?.data)$('m').insertAdjacentHTML('afterbegin',`<section><h2>Próxima aula</h2><p><b>${E(p.data.split('-').reverse().join('/'))} ${E(p.hora)}</b><br>${E(p.assunto)}</p><p class="t">${L(p.link)}</p></section>`)}
 if(a=='Materiais')$('m').innerHTML=[...new Set(x.mat.map(m=>m.a))].map(g=>`<section><h2>${E(g)}</h2>${x.mat.filter(m=>m.a==g).map(m=>`<h3>${selo(m.id)}${E(m.n)}</h3><p class="t">${L(m.t)}</p>${anexos(m.anexos)}`).join('')}</section>`).join('')||'<section>Nada ainda.</section>';
 if(a=='Palavras')$('m').innerHTML=(x.vocab.length>1?'<button onclick="jogar()">Praticar</button>':'')+(x.vocab.map((p,i)=>`<section><h2>${E(p.en)}</h2><details><summary>Ver tradução</summary>${E(p.pt)}</details><button onclick="falar(${i})">Voz do computador</button>${p.audio?`<button onclick="voz(${i})">Voz da teacher</button>`:''}</section>`).join('')||'<section>Nada ainda.</section>');
 if(a=='Dúvidas'){$('m').innerHTML=`<section><textarea id="dq" placeholder="Qual é a sua dúvida?"></textarea><button onclick="perguntar()">Enviar</button></section>`+x.duv.map(d=>`<section><b>${E(d.q)}</b><p class="t">${d.r?L(d.r):'Esperando resposta…'}</p></section>`).join('');$('dq').value=rasc||''}};
@@ -213,5 +213,80 @@ if(a=='Atividades')document.querySelectorAll('#m button[onclick^="abrir("]').for
 setInterval(salvarR,2000);
 ['input','change','pointerup'].forEach(e=>addEventListener(e,()=>setTimeout(salvarR,0),true));
 addEventListener('pagehide',salvarR);document.addEventListener('visibilitychange',()=>{if(document.hidden)salvarR()});
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;z-index:99;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e.t);e.t=setTimeout(()=>e.style.opacity=0,2200)}
+const carregarBase=carregar;
+carregar=async function(x){await carregarBase(x);if((!x||x.acao==='ver')&&$('n').children.length)toast('Atualizado ✓')};
+async function autoAtualizar(){if(document.hidden||z||!C.url||!C.senha||!$('n').children.length)return;const f=document.activeElement;if(f&&(f.id=='dq'||['INPUT','TEXTAREA','SELECT'].includes(f.tagName)))return;if([...document.querySelectorAll('#m input,#m textarea,#m select')].some(e=>e.id!='dq'))return;try{const n=await api({acao:'ver'});if(z||JSON.stringify(n)===JSON.stringify(D))return;D=n;ir(aba);toast('Novidade chegou 🔔')}catch(e){}}
+setInterval(autoAtualizar,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoAtualizar()});
 C.url&&C.senha?carregar():entrar();
-</script></body></html>
+</script>
+<script>
+let sem=0;
+const iso=d=>d.toLocaleDateString('sv'),dm=d=>String(d).split('-').reverse().join('/');
+function grade(lista,prox,botoes,muda){const h=new Date(),ini=new Date(h.getFullYear(),h.getMonth(),h.getDate()-h.getDay()+sem*7);
+ let out=`<section><button onclick="sem--;${muda}">‹ Semana</button><button onclick="sem=0;${muda}">Hoje</button><button onclick="sem++;${muda}">Semana ›</button></section>`;
+ for(let i=0;i<7;i++){const d=new Date(ini);d.setDate(d.getDate()+i);const k=iso(d),it=[];
+  lista.filter(t=>t.tipo=='Agenda'&&t.dia==k).forEach(t=>it.push(`🎓 Aula ${E(t.hora)} ${E(t.nome)} ${String(t.link||'').startsWith('http')?`<a href="${E(t.link)}" target="_blank" rel="noopener">Entrar</a>`:E(t.link||'')} ${botoes(t)}`));
+  if(prox?.data==k)it.push(`🎓 Aula ${E(prox.hora)} ${E(prox.assunto)}`);
+  lista.filter(t=>t.tipo!='Agenda'&&t.dia==k).forEach(t=>it.push(`📝 ${E(t.nome)} ${botoes(t)}`));
+  lista.filter(t=>t.tipo!='Agenda'&&t.prazo==k).forEach(t=>it.push(`⏰ Prazo: ${E(t.nome)}`));
+  out+=`<section${k==iso(h)?' style="border-color:var(--red)"':''}><h3>${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][i]}, ${dm(k).slice(0,5)}${k==iso(h)?' (hoje)':''}</h3>${it.map(x=>`<p>${x}</p>`).join('')||'<small>Nada marcado.</small>'}</section>`}
+ return out}
+const irSemCal=ir;
+ir=function(a){irSemCal(a);$('n').insertAdjacentHTML('afterbegin',`<button onclick="ir('Calendário')">${a=='Calendário'?'<b>Calendário</b>':'Calendário'}</button>`);
+ if(a=='Calendário')$('m').innerHTML=grade(D.tarefas,X().aula,t=>t.tipo=='Agenda'?'':D.feitas.includes(t.id)?'✓ entregue':`<button onclick="ir('Atividades')">Ver</button>`,"ir('Calendário')")};
+</script>
+<script>
+const JOGOS={cartas:'🌸 Flashcards',memoria:'🧠 Memória',erro:'🔍 Ache o erro',caca:'🔤 Caça-palavras',letras:'🧩 Monte a palavra',ouvir:'🎧 Ouça e escolha',escrever:'✏️ Escreva em inglês'};
+let G;
+const emb=l=>[...l].sort(()=>Math.random()-.5);
+const fig=c=>String(c.img||'').startsWith('data:')?`<img src="${E(c.img)}" alt="" style="max-width:100%;max-height:90px">`:`<div style="font-size:2.6rem">${E(c.img)||''}</div>`;
+const dica=c=>c.img?fig(c):`<h3>${E(c.pt)}</h3>`;
+const carta=(h,cor,f='',ex='')=>`<div onclick="${f}" style="display:grid;place-items:center;align-content:center;text-align:center;min-height:110px;padding:8px;border-radius:20px;border:4px solid #fff;box-shadow:0 3px 10px #0002;background:${E(cor||'#ffd6e7')};color:#3b1026;cursor:pointer;overflow-wrap:anywhere;${ex}">${h}</div>`;
+const gradeC=h=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px">${h}</div>`;
+const tela=h=>{$(G.el).innerHTML=`<section><h2>${JOGOS[G.j]} · ${E(G.nome)}</h2>${h}<p>${G.d.nota?'<button onclick="entregaJogo()">Entregar</button>':'<button onclick="abreJogo(G.d,G.el)">Recomeçar</button>'}</p></section>`};
+const fala=t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)};
+const marca=(c,ok,txt)=>{if(!G.res.has(c))G.res.set(c,ok?'✔ certo':'✘ '+(txt||'errou'))};
+const confere=()=>{G.fim=true;G.e.forEach((x,i)=>marca(x.c,x.mau==G.sel.includes(i)));joga()};
+const limpa=s=>String(s).normalize('NFD').replace(/[^a-z]/gi,'').toUpperCase();
+function abreJogo(d,el){const all=d.cards.map(c=>Array.isArray(c)?{en:c[0],pt:c[1]}:c),j=d.jogo||'cartas',l=emb(all).slice(0,+d.n||all.length);
+ G={res:new Map(),d,el,j,nome:d.nome,all,l,i:0,ok:0,vira:false,sel:[],fim:false};
+ if(j=='memoria')G.m=emb(l.flatMap((c,k)=>[{k,h:`<b>${E(c.en)}</b>`,cor:c.cor},{k,h:dica(c),cor:c.cor}]));
+ if(j=='erro'){const tem=l.some(c=>c.err);G.e=l.map((c,i)=>{let t=c.en;if(tem)t=c.err||c.en;else if(l.length>1&&(i%2==0))t=l[(i+1)%l.length].en;return{c,t,mau:limpa(t)!=limpa(c.en)}})}
+ if(j=='caca')montaCaca();joga()}
+function joga(){const c=G.l[G.i];
+ if(G.j=='memoria')return tela(gradeC(G.m.map((x,i)=>x.feito||G.sel.includes(i)?carta(x.h,x.cor):carta('<div style="font-size:2rem">🎀</div>','#f48fb1',`virar(${i})`)).join(''))+(G.m.every(x=>x.feito)?'<h2>🎉 Achou todos os pares!</h2>':''));
+ if(G.j=='erro')return tela('<p>Toque em tudo que estiver <b>errado</b> e depois confira.</p>'+gradeC(G.e.map((x,i)=>carta(`${dica(x.c)}<b>${E(x.t)}</b>${G.fim?`<small>${x.mau?'✘ é '+E(x.c.en):'✔ certo'}</small>`:''}`,x.c.cor,`marcaErro(${i})`,G.sel.includes(i)?'outline:5px solid #c2255c':'')).join(''))+(G.fim?`<h2>${G.e.filter((x,i)=>x.mau==G.sel.includes(i)).length} de ${G.e.length} 💗</h2>`:'<button onclick="confere()">Conferir</button>'));
+ if(G.j=='caca')return tela(`<p>Toque na primeira e na última letra.</p><div style="display:grid;grid-template-columns:repeat(${G.t},1fr);gap:2px">${G.g.map((r,y)=>r.map((ch,x)=>`<div onclick="letra(${x},${y})" style="aspect-ratio:1;display:grid;place-items:center;font-weight:800;border-radius:6px;cursor:pointer;color:#3b1026;background:${G.pint[x+','+y]||(G.a&&G.a[0]==x&&G.a[1]==y?'#f48fb1':'#fff0f6')}">${ch}</div>`).join('')).join('')}</div>`+gradeC(G.w.map(w=>carta(dica(w.c)+(w.achou?`<b>${E(w.c.en)} ✔</b>`:''),w.c.cor)).join(''))+(G.w.every(w=>w.achou)?'<h2>🎉 Achou tudo!</h2>':''));
+ if(!c)return tela(`<h2>🎉 Fim! ${G.j=='cartas'?'Você estudou tudo':G.ok+' de '+G.l.length} 💗</h2>`);
+ const p=`<p>${G.i+1} de ${G.l.length}</p>`;
+ if(G.j=='cartas')return tela(p+carta(G.vira?`<h2>${E(c.en)}</h2><p>${E(c.pt)}</p>`:`${dica(c)}<small>pense em inglês e toque para virar</small>`,c.cor,'G.vira=!G.vira;joga()','min-height:220px')+'<button onclick="marca(G.l[G.i],false);G.l.push(G.l[G.i]);passa()">Ainda não</button><button onclick="marca(G.l[G.i],true);passa()">Já sei ✓</button><button onclick="fala(G.l[G.i].en)">🔊</button>');
+ if(G.j=='ouvir'){const op=emb([c,...emb(G.all.filter(x=>x.en!=c.en)).slice(0,3)]);G.op=op;return tela(p+'<button onclick="fala(G.l[G.i].en)">🔊 Ouvir</button>'+gradeC(op.map((o,k)=>carta(dica(o),o.cor,`responde(G.op[${k}].en)`)).join(''))+'<p id="fb"></p>')}
+ const letras=G.j=='letras'?emb([...c.en]):null;G.esc='';G.letras=letras;
+ tela(p+carta(dica(c)+(c.img?`<small>${E(c.pt)}</small>`:''),c.cor)+(letras?'<h2 id="esc">…</h2>'+letras.map((x,k)=>`<button onclick="G.esc+=G.letras[${k}];this.disabled=true;$('esc').textContent=G.esc">${x==' '?'␣':E(x)}</button>`).join('')+'<br><button onclick="joga()">Apagar</button>':'<input id="resp" autocomplete="off" autocapitalize="off" placeholder="em inglês">')+`<button onclick="responde(G.letras?G.esc:$('resp').value)">Conferir</button><p id="fb"></p>`)}
+function passa(){G.i++;G.vira=false;joga()}
+function responde(r){if(G.trava)return;G.trava=true;const c=G.l[G.i],certo=limpa(r)==limpa(c.en);marca(c,certo,'escreveu '+(r||'nada'));if(certo)G.ok++;else G.l.length<30&&G.l.push(c);$('fb').textContent=certo?'✔ Isso! 💗':'✘ Era: '+c.en+' (volta já já)';fala(c.en);setTimeout(()=>{G.trava=false;passa()},1600)}
+function virar(i){if(G.sel.length>1||G.sel.includes(i))return;G.sel.push(i);joga();if(G.sel.length<2)return;const[a,b]=G.sel.map(k=>G.m[k]);setTimeout(()=>{if(a.k==b.k){a.feito=b.feito=true;marca(G.l[a.k],true)}G.sel=[];joga()},a.k==b.k?400:1100)}
+function marcaErro(i){if(G.fim)return;G.sel=G.sel.includes(i)?G.sel.filter(k=>k!=i):[...G.sel,i];joga()}
+function montaCaca(){const w=G.l.map(c=>({c,s:limpa(c.en)})).filter(w=>w.s.length>1&&w.s.length<=11).slice(0,8),t=Math.max(8,...w.map(w=>w.s.length+1)),g=[...Array(t)].map(()=>Array(t).fill(''));
+ G.w=w.filter(o=>{for(let n=0;n<200;n++){const[dx,dy]=[[1,0],[0,1],[1,1]][n%3],x=Math.random()*(t-(o.s.length-1)*dx)|0,y=Math.random()*(t-(o.s.length-1)*dy)|0;if([...o.s].every((ch,i)=>[ch,''].includes(g[y+dy*i][x+dx*i]))){[...o.s].forEach((ch,i)=>g[y+dy*i][x+dx*i]=ch);o.ini=[x,y];o.fim=[x+dx*(o.s.length-1),y+dy*(o.s.length-1)];return true}}return false});
+ G.g=g.map(r=>r.map(ch=>ch||String.fromCharCode(65+Math.random()*26|0)));G.t=t;G.pint={};G.a=null}
+function letra(x,y){if(!G.a){G.a=[x,y];return joga()}const k=[...G.a,x,y].join(),w=G.w.find(w=>[...w.ini,...w.fim].join()==k);if(w){w.achou=true;marca(w.c,true);const n=w.s.length-1;for(let i=0;i<=n;i++)G.pint[(w.ini[0]+(w.fim[0]-w.ini[0])/n*i)+','+(w.ini[1]+(w.fim[1]-w.ini[1])/n*i)]=w.c.cor||'#f8a5c2';fala(w.c.en)}G.a=null;joga()}
+const decks=()=>D.tarefas.filter(t=>t.tipo=='Flashcards');
+function estudar(id){z={jogo:1};s={colou:0,sai:0};abreJogo(decks().find(t=>t.id===id),'m')}
+const irSemJogos=ir;
+ir=function(a){irSemJogos(a);$('n').insertAdjacentHTML('afterbegin',`<button onclick="ir('Jogos')">${a=='Jogos'?'<b>Jogos</b>':'Jogos'}</button>`);
+ if(a=='Jogos')$('m').innerHTML=decks().map(t=>`<section><h2>${E(t.nome)}</h2><p>${JOGOS[t.jogo||'cartas']}</p><button onclick="estudar(${t.id})">Jogar</button></section>`).join('')||'<section>Nenhum jogo ainda.</section>'};
+</script>
+<script>
+const abrirSemJogo=abrir;
+abrir=function(i){const t=D.tarefas[i];if(t.tipo!='Jogo')return abrirSemJogo(i);
+ if(D.feitas.includes(t.id))return alert('Você já jogou este. Espere a teacher mandar outro 💗');
+ if(!confirm('Este jogo vale nota e só pode ser entregue uma vez. Começar?'))return;
+ z={jogo:1};s={colou:0,sai:0};$('m').innerHTML='';abreJogo(t,'m')};
+async function entregaJogo(){const t=G.d,r=t.cards.map(c=>G.res.get(c)||'✘ não fez');
+ if(G.res.size<t.cards.length&&!confirm('Ainda falta. Entregar assim mesmo?'))return;
+ if(G.indo)return;G.indo=true;
+ try{D=await api({acao:'responder',r:{id:t.id,nome:t.nome,a:r,texto:'',arq:[],tent:1,s}});ir('Atividades')}catch(e){G.indo=false;alert('Não enviou, tente de novo: '+e.message)}}
+</script>
+</body></html>
