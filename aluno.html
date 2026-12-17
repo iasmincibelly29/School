@@ -155,7 +155,7 @@ if(min&&tentou(t)>=2)return alert('Você já usou as duas chances desta atividad
 if(min&&!localStorage[ch]&&!confirm('Chance '+(tentou(t)+1)+' de 2. Você terá '+min+' minutos. O tempo não para. Começar?'))return;
 z=t;ini=min?+(localStorage[ch]||=Date.now()):Date.now();s={colou:0,sai:0};R=t.qs.map(x=>x.t=='lig'?x.e.map(()=>''):x.t=='lac'?Array(x.frase.split('___').length-1).fill(''):'');
 let k=0;const pato='<svg class="pato" viewBox="0 0 64 64" width="56" height="56" aria-label="patinho"><ellipse cx="34" cy="45" rx="24" ry="15" fill="#ffd43b"/><circle cx="26" cy="23" r="17" fill="#ffd43b"/><path d="M12 25q-12 3 0 9q8 1 11-4z" fill="#ff922b"/><circle cx="22" cy="19" r="3" fill="#222"/><circle cx="23" cy="18" r="1" fill="#fff"/><circle cx="31" cy="29" r="3" fill="#ffa8a8"/><path d="M33 43q10 14 20-2" fill="none" stroke="#f08c00" stroke-width="3" stroke-linecap="round"/></svg>';
-$('m').innerHTML=`<h2 id="tm"></h2><section>${pato}<div class="barra"><i></i></div>${t.qs.map((x,j)=>`<div class="passo"><h3>${j+1}. ${E(x.q)}</h3>${x.img?`<img src="${E(x.img)}" alt="figura">`:''}${corpo(x,j)}</div>`).join('')}<p id="st"></p><button onclick="ir('Atividades')">Sair</button><button id="va">Anterior</button><button id="vp">Continuar</button><button id="b" onclick="enviar()">Entregar</button></section>`;
+$('m').innerHTML=`<h2 id="tm"></h2><section>${pato}<div class="barra"><i></i></div>${t.qs.map((x,j)=>`<div class="passo"><h3>${j+1}. ${E(x.q)}</h3>${x.img?`<img src="${E(x.img)}" alt="figura">`:''}${midia(x,j)}${corpo(x,j)}</div>`).join('')}<p id="st"></p><button onclick="ir('Atividades')">Sair</button><button id="va">Anterior</button><button id="vp">Continuar</button><button id="b" onclick="enviar()">Entregar</button></section>`;
 const ps=[...document.querySelectorAll('.passo')],mostra=()=>{ps.forEach((p,j)=>p.hidden=j!=k);$('va').hidden=!k;$('vp').hidden=k==ps.length-1;$('b').hidden=k!=ps.length-1;document.querySelector('.barra i').style.width=100*(k+1)/ps.length+'%';linhas()};
 $('va').onclick=()=>{k--;mostra()};$('vp').onclick=()=>{k++;mostra()};t.qs.forEach((x,j)=>x.t=='lac'&&lacuna(j));mostra();
 clearInterval(relogio);if(min)relogio=setInterval(()=>{if(z!==t)return clearInterval(relogio);const r=Math.max(0,Math.ceil((ini+min*60000-Date.now())/1000));$('tm').textContent='Tempo: '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');if(!r){clearInterval(relogio);enviar()}},500)};
@@ -288,5 +288,23 @@ async function entregaJogo(){const t=G.d,r=t.cards.map(c=>G.res.get(c)||'✘ nã
  if(G.res.size<t.cards.length&&!confirm('Ainda falta. Entregar assim mesmo?'))return;
  if(G.indo)return;G.indo=true;
  try{D=await api({acao:'responder',r:{id:t.id,nome:t.nome,a:r,texto:'',arq:[],tent:1,s}});ir('Atividades')}catch(e){G.indo=false;alert('Não enviou, tente de novo: '+e.message)}}
+</script>
+<script>
+const midia=(x,j)=>x.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${E(x.yt.id)}?start=${+x.yt.ini||0}${+x.yt.fim?'&end='+(+x.yt.fim):''}&cc_load_policy=0&rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="encrypted-media;fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:x.media?`<div><button onclick="tocar(${j},this)">▶ Carregar ${x.media.t.startsWith('video')?'vídeo':'áudio'}</button></div>`:'';
+async function tocar(j,b){b.disabled=true;b.textContent='Carregando…';try{const m=z.qs[j].media,el=document.createElement(m.t.startsWith('video')?'video':'audio');el.src=blob(await api({acao:'baixar',id:m.id}),m.t);el.controls=true;el.playsInline=true;el.style.width='100%';b.replaceWith(el)}catch(e){b.disabled=false;b.textContent='Tentar de novo'}}
+const abrirSemConsulta=abrir;
+abrir=function(i){abrirSemConsulta(i);const t=D.tarefas[i];if(z!==t||!t.consulta)return;const x=X();
+ document.querySelector('#m section').insertAdjacentHTML('afterbegin',`<details><summary><b>📚 Consultar materiais</b></summary>${x.mat.map(m=>`<h3>${E(m.n)}</h3><p class="t">${L(m.t)}</p>${anexos(m.anexos)}`).join('')}${(x.aulas||[]).map(l=>`<h3>${E(l.titulo)}</h3><p class="t">${L(l.resumo)}</p>${anexos(l.anexos)}`).join('')}</details>`)};
+/* diagnóstico: ele não vê nota e não entra na média */
+const irComDiag=ir;
+ir=function(a){const todas=D.notas,diag=new Set(D.tarefas.filter(t=>t.tipo=='Diagnóstico').map(t=>t.id));
+ if(a!='Atividades')D.notas=todas.filter(n=>n.tp!='Diagnóstico');
+ try{irComDiag(a)}finally{D.notas=todas}
+ if(a=='Atividades')document.querySelectorAll('#m section').forEach(sec=>{const h=sec.querySelector('h3'),t=D.tarefas.find(t=>diag.has(t.id)&&h?.textContent.endsWith(t.nome));if(!t)return;sec.querySelector('.selo')?.remove();sec.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('Devolvida com nota'))p.textContent='Respondida ✓ (diagnóstico, sem nota)'})})};
+</script>
+<script>
+const baixarArquivo=baixar;
+baixar=async function(id,b){const tipo=b.dataset.t||'';if(!/^(audio|video)\//.test(tipo))return baixarArquivo(id,b);
+ b.disabled=true;try{const el=document.createElement(tipo.startsWith('video')?'video':'audio');el.src=blob(await api({acao:'baixar',id}),tipo);el.controls=true;el.playsInline=true;el.style.width='100%';b.replaceWith(el)}catch(e){b.disabled=false;alert(e.message)}};
 </script>
 </body></html>

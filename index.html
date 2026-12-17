@@ -240,11 +240,11 @@ const lancar=()=>run('dv',async o=>{const itens=[];let tot=0,max=0;
 const falta=(id)=>{const t=D.tar.find(x=>x.id===id);if(confirm('Lançar 0 como não entregue?'))publicarNota({d:hoje(),tid:t.id,nome:t.nome,m:t.materia,assunto:t.assunto||t.nome,tp:t.tipo,n:0,nota:0,recado:'Não entregue',falt:true}).then(()=>go('Sala')).catch(e=>alert(e.message))};
 const cfg=()=>({nivel:'A1',corte:70,pesos:{Atividade:1,Quiz:1,Prova:3,Trabalho:2,Tarefa:1},...D.perfil});
 const enviarPerfil=()=>{save();if(D.sala)naSala({acao:'perfil',perfil:cfg()}).catch(e=>alert(e.message))};
-const porAssunto=()=>{const c=cfg(),g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).push(x));return Object.entries(g).map(([k,l])=>{let s=0,w=0;l.forEach(x=>{const p=c.pesos[x.tp]??1;s+=x.n*p;w+=p});const m=Math.round(s/(w||1));return `<p>${E(k)}: <b>${m}</b>, ${m>=c.corte?'aprovado':'repetir'}</p>`}).join('')};
+const porAssunto=()=>{const c=cfg(),g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).push(x));return Object.entries(g).map(([k,l])=>{let s=0,w=0;l.forEach(x=>{const p=c.pesos[x.tp]??(x.tp=='Diagnóstico'?0:1);s+=x.n*p;w+=p});const m=Math.round(s/(w||1));return `<p>${E(k)}: <b>${m}</b>, ${m>=c.corte?'aprovado':'repetir'}</p>`}).join('')};
 function ajustePerfil(){const c=cfg();return S(`<h2>Nível, pesos e aprovação</h2><label>Nível dele hoje<select onchange="D.perfil={...cfg(),nivel:this.value};enviarPerfil()">${opts(['A0','A1','A2','B1','B2','C1','C2'],c.nivel)}</select></label><label>Nota mínima<input type="number" value="${c.corte}" onchange="D.perfil={...cfg(),corte:+this.value};enviarPerfil()"></label>`+Object.entries(c.pesos).map(([k,p])=>`<label>Peso: ${k}<input type="number" value="${p}" onchange="D.perfil={...cfg(),pesos:{...cfg().pesos,${k}:+this.value}};enviarPerfil()"></label>`).join(''))}
 const extras=()=>[['assunto','Assunto','text'],['apoio','Frase de apoio','text'],['de','Liberar em','date'],['prazo','Entregar até','date'],['multa','Desconto por atraso (%)','number'],['tempo','Tempo em minutos (vazio = sem limite)','number']].map(([k,n,t])=>`<label>${n}<input type="${t}" value="${E(q[k])}" onchange="q.${k}=this.value;save()"></label>`).join('');
 const sit=n=>n>=90?'Dominado':n>=70?'Precisa revisar':'Reestudar';
-const media=()=>{let t=0,w=0;D.notas.forEach(x=>{const p=cfg().pesos[x.tp]??1;t+=x.n*p;w+=p});return w?Math.round(t/w):null};
+const media=()=>{let t=0,w=0;D.notas.forEach(x=>{const p=cfg().pesos[x.tp]??(x.tp=='Diagnóstico'?0:1);t+=x.n*p;w+=p});return w?Math.round(t/w):null};
 const resumo=()=>D.notas.slice(-10).map(x=>x.nome+' '+x.n).join('; ')||'sem notas';
 function boletim(){const p=Object.values(D.pres),f=p.filter(x=>x=='Falta').length;return `<h2>Boletim de ${E(D.aluno)}</h2>${situacao()}${media()!=null?`<div class="nota">${media()}</div> ${sit(media())}`:'Sem notas ainda.'}
 <table><tr><th>Data</th><th>Atividade</th><th>Nota</th></tr>${D.notas.map(x=>`<tr><td>${x.d}</td><td>${E(x.m||D.mat)}: ${E(x.nome)} (${E(x.tp||'Atividade')})</td><td>${x.n}, ${sit(x.n)}</td></tr>`).join('')}</table>${[...new Set(D.notas.map(x=>x.m||D.mat))].map(m=>{const l=D.notas.filter(x=>(x.m||D.mat)==m);return `<p>Média em ${E(m)}: <b>${Math.round(l.reduce((s,x)=>s+x.n,0)/l.length)}</b></p>`}).join('')}<p>Presenças: ${p.length-f}. Faltas: ${f}.</p>
@@ -419,7 +419,7 @@ if($('nav')){go(tab);tbVer()}
 const vazio=()=>({id:Date.now(),nome:'',tipo:'Atividade',prazo:'',tempo:'',texto:'',NQ:[],NG:[]});
 D.rasc=D.rasc||vazio();D.salvos=D.salvos||[];NQ=D.rasc.NQ;NG=D.rasc.NG;
 let tmr;
-function guardaRasc(){if(!$('pn'))return;Object.assign(D.rasc,{nome:v('pn'),tipo:v('pt'),prazo:v('pz'),tempo:v('pm'),dia:v('pdia'),texto:v('ptx'),NQ,NG});clearTimeout(tmr);tmr=setTimeout(save,500)}
+function guardaRasc(){if(!$('pn'))return;Object.assign(D.rasc,{nome:v('pn'),tipo:v('pt'),prazo:v('pz'),tempo:v('pm'),dia:v('pdia'),consulta:$('pcons').checked,texto:v('ptx'),NQ,NG});clearTimeout(tmr);tmr=setTimeout(save,500)}
 ['input','change','click'].forEach(e=>$('m').addEventListener(e,()=>tab=='Atividades'&&guardaRasc()));
 function abrir(r){D.rasc=structuredClone(r);NQ=D.rasc.NQ;NG=D.rasc.NG;save();go('Atividades');scrollTo(0,0)}
 function salvarProva(){guardaRasc();if(!D.rasc.nome)return alert('Dê um título primeiro.');D.salvos=[{...structuredClone(D.rasc),orig:undefined},...D.salvos.filter(s=>s.id!==D.rasc.id)];D.quando=Date.now();save();go('Atividades');alert('Salvo!')}
@@ -455,7 +455,7 @@ function paraFolha(){const er=tbConfere();if(er){alert(er);return}guardaRasc();r
 function provaPDF(){const z=paraFolha();if(z)pdf(folha(z).replace(/>(data:image[^<]+?) •/g,'><img class="mini" src="$1"> •'))}
 function gabPDF(){if(paraFolha())pdf(`<h1>Gabarito: ${E(D.rasc.nome)}</h1><ol>${NQ.map((x,i)=>`<li>${E(tbRG(x,NG[i]))}</li>`).join('')}</ol>`)}
 tbPub=async function(){guardaRasc();const r=D.rasc;if(!NQ.length||!r.nome)return alert('Dê um título e adicione questões.');const er=tbConfere();if(er)return alert(er);tbSync();
- try{await naSala({acao:'publicar',tarefa:{...r.orig,id:r.orig?r.orig.id:Date.now(),dia:r.dia,v2:true,nome:r.nome,tipo:r.tipo,materia:D.mat,prazo:r.prazo,tempo:r.tempo,texto:r.texto,qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG}});
+ try{await naSala({acao:'publicar',tarefa:{...r.orig,id:r.orig?r.orig.id:Date.now(),dia:r.dia,consulta:r.consulta,v2:true,nome:r.nome,tipo:r.tipo,materia:D.mat,prazo:r.prazo,tempo:r.tempo,texto:r.texto,qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG}});
  D.salvos=[{...structuredClone(r),orig:undefined},...D.salvos.filter(s=>s.id!==r.id)];abrir(vazio());alert('Enviado! A cópia ficou em Salvos.')}catch(e){alert(e.message)}};
 function abrirAntigo(i){const a=D.quiz[i];if(NQ.length&&!confirm('Abrir este salvo? O que está na tela e não foi salvo se perde.'))return;abrir({...vazio(),nome:a.nome,texto:a.texto||''});
  (a.qs||[]).forEach(x=>poe({...x,pares:x.pairs}));save();go('Atividades')}
@@ -464,9 +464,10 @@ T.Atividades=()=>{const r=D.rasc,d=document.createElement('div');d.innerHTML=tel
  const manual=d.querySelector('#qt').closest('section').innerHTML.split('<h3>Nova questão</h3>')[1].split('<h3>Suas questões')[0];
  const salvos=D.salvos.map((s,i)=>`<p>${B(E(s.nome),`abrirSalvo(${i})`)} <small>${s.NQ.length} questões</small> ${B('✕',`confirm('Apagar?')&&(D.salvos.splice(${i},1),save(),go(tab))`)}</p>`).join('')+D.quiz.map((a,i)=>a.qs?.length?`<p>${B(E(a.nome),`abrirAntigo(${i})`)} <small>${a.qs.length} questões</small> ${B('✕',`confirm('Apagar?')&&(D.quiz.splice(${i},1),save(),go(tab))`)}</p>`:'').join('');
  return S(`<details><summary><b>📁 Salvos</b> (toque para abrir)</summary>${salvos||'<p>Nenhum ainda.</p>'}</details>${B('+ Começar nova','novaProva()')}`)+
- S(`<h2>1. Dados</h2>${inp('pn','Título',r.nome)}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova'],r.tipo)}</select></label>${inp('pdia','Dia no calendário',r.dia,'date')}${inp('pz','Entregar até',r.prazo,'date')}${inp('pm','Tempo em minutos (opcional)',r.tempo,'number')}<label>Texto para ler (opcional)<textarea id="ptx">${E(r.texto)}</textarea></label>`)+
+ S(`<h2>1. Dados</h2>${inp('pn','Título',r.nome)}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova','Diagnóstico'],r.tipo)}</select></label>${inp('pdia','Dia no calendário',r.dia,'date')}${inp('pz','Entregar até',r.prazo,'date')}${inp('pm','Tempo em minutos (opcional)',r.tempo,'number')}<label><input type="checkbox" id="pcons" ${(r.consulta??r.orig?.consulta)?'checked':''}> Com consulta aos materiais</label><p class="dica">Tipo “Diagnóstico” não vale nota.</p><label>Texto para ler (opcional)<textarea id="ptx">${E(r.texto)}</textarea></label>`)+
  S(`<h2>2. Colocar questões</h2><label>Escreva ou cole as suas<textarea id="cola" style="min-height:220px" placeholder="1) I ___ a student.&#10;*am&#10;is&#10;are&#10;&#10;2) Ligue&#10;dog = cachorro&#10;cat = gato&#10;&#10;3) She [is] happy.&#10;&#10;4) How are you?&#10;Resposta: I am fine"></textarea></label><p class="dica">Deixe uma linha em branco entre as questões. O * marca a certa.</p>${B('Montar sem IA','semIA()','p')}${B('Montar com IA','comIA()')}<div id="st"></div>
  <details><summary>A IA cria por assunto</summary>${seletor()}<label>Quantas<input id="qtd" type="number" value="6"></label><label>Nível<select id="niv">${opts(['fácil','médio','difícil'],'médio')}</select></label>${B('Criar com IA','criarIA()','p')}<div id="st2"></div></details>
+ <details><summary>Com vídeo ou áudio</summary><input id="vlink" placeholder="Link do YouTube"><label>Começa no segundo<input type="number" id="vini"></label><label>Termina no segundo<input type="number" id="vfim"></label><label>ou envie um vídeo ou áudio (até 25 MB)<input type="file" id="varq" accept="video/*,audio/*"></label><input id="vq" placeholder="Pedido, ex.: Escreva o que você ouviu"><label>Ele responde<select id="vr"><option value="txt">Escrevendo</option><option value="speak">Gravando a voz</option></select></label><input id="vg" placeholder="Resposta esperada (opcional)">${B('Adicionar','addMidia()','p')}<div id="vst"></div></details>
  <details><summary>Uma por uma (figura, áudio, fala)</summary>${manual}</details>`)+
  S(`<h2>3. Conferir e editar</h2><div id="nq">${tbHTML()}</div>`)+
  S(`<h2>4. Salvar e enviar</h2>${B('Salvar','salvarProva()')}${B('Ver como ele vai ver','tbPrevia()')}${B('Prova em PDF','provaPDF()')}${B('Gabarito em PDF','gabPDF()')}${B('Enviar para ele','tbPub()','p')}<div id="pv"></div>`)};
@@ -612,5 +613,23 @@ T.Jogos=()=>jogosAntes().replace('<div id="jst"></div>',`<div id="jst"></div><la
 const itensAntes=tbItens;
 tbItens=(t,r,k)=>{if(t.tipo=='Jogo'&&!r.auto?.some(x=>x!=null))r.auto=r.a.map(a=>String(a).startsWith('✔')?1:0);return itensAntes(t,r,k)};
 if($('nav'))go(tab);
+</script>
+<script>
+const addMidia=()=>run('vst',async o=>{const link=v('vlink'),f=$('varq').files[0],id=link.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
+ if(!f&&!id)throw Error('Cole um link do YouTube ou escolha um arquivo.');if(!v('vq'))throw Error('Escreva o pedido.');
+ const x={t:v('vr'),q:v('vq'),p:1,nivel:'media'},g=x.t=='txt'&&v('vg')?{t:'txt',v:v('vg')}:null;
+ if(f)x.media=await tbArq(f);else x.yt={id,ini:+v('vini')||0,fim:+v('vfim')||0};
+ NQ.push(x);NG.push(g);$('vlink').value=$('varq').value=$('vg').value='';tbNQ();guardaRasc();o.textContent='Adicionada ✓'});
+</script>
+<script>
+/* áudio e vídeo seus na correção */
+const FX={};let grvC;
+const itensSemAnexo=tbItens;
+tbItens=(t,r,k)=>itensSemAnexo(t,r,k).replace(new RegExp(`(<input id="m${t.id}_${k}_(\\d+)"[^>]*></label>)`,'g'),(m,campo,i)=>{const c=`${t.id}_${k}_${i}`;return `${campo}<label>Seu áudio ou vídeo para ele<input type="file" accept="audio/*,video/*" onchange="FX['${c}']=this.files[0]"></label>${B('🎙 Gravar minha voz',`gravaCorrecao('${c}',this)`)}`});
+async function gravaCorrecao(c,b){if(grvC?.state=='recording')return grvC.stop();
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),p=[];grvC=new MediaRecorder(st);grvC.ondataavailable=e=>p.push(e.data);grvC.onstop=()=>{st.getTracks().forEach(t=>t.stop());FX[c]=new File(p,'voz-da-teacher',{type:grvC.mimeType});b.textContent='Gravado ✓ (toque para refazer)'};grvC.start();b.textContent='⏹ Parar'}catch(e){alert('Sem microfone. Envie um arquivo.')}}
+const publicarSemAnexo=publicarNota;
+publicarNota=async function(n){const usados=[];for(let i=0;i<(n.itens||[]).length;i++){const c=`${n.tid}_${n.tent||1}_${i}`;if(!FX[c])continue;n.itens[i].arq=[...(n.itens[i].arq||[]),await tbArq(FX[c])];usados.push(c)}
+ await publicarSemAnexo(n);usados.forEach(c=>delete FX[c])};
 </script>
 </body></html>
