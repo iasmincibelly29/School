@@ -632,4 +632,36 @@ const publicarSemAnexo=publicarNota;
 publicarNota=async function(n){const usados=[];for(let i=0;i<(n.itens||[]).length;i++){const c=`${n.tid}_${n.tent||1}_${i}`;if(!FX[c])continue;n.itens[i].arq=[...(n.itens[i].arq||[]),await tbArq(FX[c])];usados.push(c)}
  await publicarSemAnexo(n);usados.forEach(c=>delete FX[c])};
 </script>
+<script>
+/* Apostilas/Workbooks (ele vê) e Preparação (só neste aparelho) */
+const CAT='Apostilas/Workbooks';
+const apostilas=()=>(X().mat||[]).filter(m=>m.a==CAT);
+HELP.Apostilas='O que você enviar aqui aparece para ele em Materiais > Apostilas/Workbooks.';
+T.Apostilas=()=>S(`<h2>Enviar apostila ou workbook para ele</h2>${inp('apn','Título')}${inp('apt','Recado ou link (opcional)')}<label>Arquivos (até 25 MB cada)<input type="file" id="apf" multiple></label>${B('Enviar para ele','mandaApostila()','p')}<div id="aps"></div>`)+
+ S('<h2>Ele está vendo</h2>'+(apostilas().map(m=>`<p><b>${E(m.n)}</b> <small>${E((m.anexos||[]).map(f=>f.n).join(', '))}</small><br><label>Trocar pela versão nova<input type="file" onchange="trocaApostila(${m.id},this.files[0])"></label>${B('Tirar',`tiraApostila(${m.id})`)}</p>`).join('')||'Nenhuma ainda.'));
+async function postaApostila(n,texto,anexos){const m={id:Date.now(),a:CAT,n,t:texto,anexos},j=await chama({acao:'material',m});
+ if(!(j.extra?.mat||[]).some(r=>r.id===m.id))throw Error('A sala não guardou a apostila.');D.x=j.extra;save()}
+const mandaApostila=()=>run('aps',async()=>{const n=v('apn'),fs=[...$('apf').files],texto=v('apt');if(!n||!(fs.length||texto))throw Error('Coloque o título e um arquivo ou link.');
+ const anexos=[];for(const f of fs)anexos.push(await tbArq(f));await postaApostila(n,texto,anexos);go('Apostilas')});
+async function trocaApostila(id,f){const m=apostilas().find(m=>m.id===id);if(!f||!confirm('Trocar o arquivo de "'+m.n+'" por "'+f.name+'"?'))return go('Apostilas');
+ try{await postaApostila(m.n,m.t,[await tbArq(f)]);D.x=(await chama({acao:'apagar',lista:'mat',id})).extra;save();go('Apostilas')}catch(e){alert(e.message)}}
+async function tiraApostila(id){if(!confirm('Tirar da sala dele?'))return;try{D.x=(await chama({acao:'apagar',lista:'mat',id})).extra;save();go('Apostilas')}catch(e){alert(e.message)}}
+
+/* arquivos privados: ficam no IndexedDB deste navegador e nunca vão para a sala */
+const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open('teacher-preparo',1);r.onupgradeneeded=()=>r.result.createObjectStore('arq',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function loja(modo,fn){const db=await banco();return new Promise((ok,no)=>{const tx=db.transaction('arq',modo),r=fn(tx.objectStore('arq'));tx.oncomplete=()=>{db.close();ok(r.result)};tx.onerror=tx.onabort=()=>{db.close();no(tx.error)}})}
+const PASTAS=['Minhas apostilas','Materiais de apoio'];
+async function listaPrep(){try{const l=await loja('readonly',s=>s.getAll());PASTAS.forEach((p,i)=>{const el=$('pp'+i);if(el)el.innerHTML=l.filter(x=>x.pasta==p).map(x=>`<p><b>${E(x.nome)}</b><br>${B('Abrir',`abrePrep(${x.id})`,'p')}${B('Apagar',`apagaPrep(${x.id})`)}</p>`).join('')||'<p>Nada ainda.</p>'})}catch(e){if($('pps'))$('pps').textContent='Não consegui abrir os arquivos: '+e.message}}
+const guardaPrep=()=>run('pps',async o=>{const fs=[...$('ppf').files];if(!fs.length)throw Error('Escolha um arquivo.');
+ for(const [i,f] of fs.entries())await loja('readwrite',s=>s.put({id:Date.now()+i,pasta:v('ppp'),nome:f.name,arq:f}));
+ navigator.storage?.persist?.();$('ppf').value='';o.textContent='Guardado só neste aparelho.';listaPrep()});
+async function abrePrep(id){const x=await loja('readonly',s=>s.get(id)),a=document.createElement('a');a.href=URL.createObjectURL(x.arq);a.download=x.nome;a.click()}
+async function apagaPrep(id){if(!confirm('Apagar este arquivo?'))return;await loja('readwrite',s=>s.delete(id));listaPrep()}
+const nota=(k,t,h)=>`<label>${t}<textarea style="min-height:${h}px" oninput="D.prep={...D.prep,${k}:this.value};D.quando=Date.now();save()">${E(D.prep?.[k])}</textarea></label>`;
+HELP['Preparação']='Só sua: nada daqui é enviado para a sala dele.';
+T['Preparação']=()=>{setTimeout(listaPrep);return S('<h2>Anotações</h2>'+nota('aula','Plano da próxima aula',140)+nota('geral','Anotações gerais',200))+
+ S(`<h2>Guardar arquivo</h2><label>Pasta<select id="ppp">${opts(PASTAS)}</select></label><label>Arquivos<input type="file" id="ppf" multiple></label>${B('Guardar','guardaPrep()','p')}<div id="pps"></div><p><small>Os arquivos ficam só neste navegador. Guarde os originais também.</small></p>`)+
+ PASTAS.map((p,i)=>S(`<h2>${p}</h2><div id="pp${i}">Carregando…</div>`)).join('')};
+if($('nav'))go(tab);
+</script>
 </body></html>

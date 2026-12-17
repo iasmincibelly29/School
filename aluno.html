@@ -82,6 +82,7 @@ const X=()=>({mat:[],vocab:[],duv:[],avisos:[],...D.extra});
 const falar=i=>{const u=new SpeechSynthesisUtterance(X().vocab[i].en);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)};
 async function voz(i){try{const a=X().vocab[i].audio,j=await api({acao:'baixar',id:a.id});await new Audio(URL.createObjectURL(new Blob([Uint8Array.from(atob(j.data),c=>c.charCodeAt(0))],{type:a.t}))).play()}catch(e){alert('Não tocou: '+e.message)}}
 async function perguntar(){const q=$('dq').value.trim();if(!q)return;try{D=await api({acao:'duvida',q});$('dq').value='';ir('Dúvidas')}catch(e){alert(e.message)}}
+let abaMat='';
 const irBase=ir;
 ir=function(a){const rasc=$('dq')?.value;irBase(a);const x=X();
 const novosAv=a=='Avisos'?0:x.avisos.filter(v=>!vistos.includes(v.id)).length;
@@ -89,7 +90,8 @@ const novosAv=a=='Avisos'?0:x.avisos.filter(v=>!vistos.includes(v.id)).length;
 if(a=='Avisos')$('m').innerHTML=x.avisos.map(v=>`<section><h3>${selo(v.id)}${E(v.t||'Aviso')}</h3><small>${E(v.d)}</small><p class="t">${L(v.x)}</p></section>`).join('')||'<section>Nenhum aviso por enquanto.</section>';
 if(a=='Mural'&&novosAv)$('m').insertAdjacentHTML('afterbegin',`<section><h2>🔔 Você tem ${novosAv} aviso${novosAv>1?'s':''} novo${novosAv>1?'s':''}</h2><button onclick="ir('Avisos')">Ver avisos</button></section>`);
 if(a=='Mural'){D.tarefas.filter(t=>info(t)&&!['Agenda','Flashcards'].includes(t.tipo)).forEach((t,i)=>document.querySelectorAll('#m h3')[i].insertAdjacentHTML('afterbegin',selo(t.id)));const p=x.aula;if(p?.data)$('m').insertAdjacentHTML('afterbegin',`<section><h2>Próxima aula</h2><p><b>${E(p.data.split('-').reverse().join('/'))} ${E(p.hora)}</b><br>${E(p.assunto)}</p><p class="t">${L(p.link)}</p></section>`)}
-if(a=='Materiais')$('m').innerHTML=[...new Set(x.mat.map(m=>m.a))].map(g=>`<section><h2>${E(g)}</h2>${x.mat.filter(m=>m.a==g).map(m=>`<h3>${selo(m.id)}${E(m.n)}</h3><p class="t">${L(m.t)}</p>${anexos(m.anexos)}`).join('')}</section>`).join('')||'<section>Nada ainda.</section>';
+if(a=='Materiais'){const ap=abaMat=='ap',l=x.mat.filter(m=>(m.a=='Apostilas/Workbooks')==ap);
+$('m').innerHTML=`<section><button class="${ap?'':'p'}" onclick="abaMat='';ir('Materiais')">Materiais</button><button class="${ap?'p':''}" onclick="abaMat='ap';ir('Materiais')">Apostilas/Workbooks</button></section>`+([...new Set(l.map(m=>m.a))].map(g=>`<section><h2>${E(g)}</h2>${l.filter(m=>m.a==g).map(m=>`<h3>${selo(m.id)}${E(m.n)}</h3><p class="t">${L(m.t)}</p>${anexos(m.anexos)}`).join('')}</section>`).join('')||'<section>Nada ainda.</section>')}
 if(a=='Palavras')$('m').innerHTML=(x.vocab.length>1?'<button onclick="jogar()">Praticar</button>':'')+(x.vocab.map((p,i)=>`<section><h2>${E(p.en)}</h2><details><summary>Ver tradução</summary>${E(p.pt)}</details><button onclick="falar(${i})">Voz do computador</button>${p.audio?`<button onclick="voz(${i})">Voz da teacher</button>`:''}</section>`).join('')||'<section>Nada ainda.</section>');
 if(a=='Dúvidas'){$('m').innerHTML=`<section><textarea id="dq" placeholder="Qual é a sua dúvida?"></textarea><button onclick="perguntar()">Enviar</button></section>`+x.duv.map(d=>`<section><b>${E(d.q)}</b><p class="t">${d.r?L(d.r):'Esperando resposta…'}</p></section>`).join('');$('dq').value=rasc||''}};
 const lista=()=>X().chamada?`<section><h2>Assine a presença</h2><p>Aula de ${E(X().chamada.dia.split('-').reverse().join('/'))}</p><input id="assina" placeholder="Seu nome completo"><button onclick="assinar()">Assinar presença</button></section>`:'';
