@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fluent English</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314324f'/%3E%3Ctext x='16' y='22' font-size='15' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EFE%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Quicksand:wght@500;700&family=Comic+Neue:wght@400;700&family=Patrick+Hand&family=Indie+Flower&family=Baloo+2:wght@500;700&family=Pacifico&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe8f1;--card:#fff;--ink:#6b1840;--line:#f6b6cf;--red:#c2255c;--board:#c93473;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#2a101d;--card:#3b182a;--ink:#ffe3ee;--line:#77344f;--red:#ff8fb8;--board:#8e2453;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,sans-serif}
+header{background:var(--board);color:#fff;padding:14px;border-bottom:8px solid #ffb3d1}
+h1,h2,h3{font-family:'Gochi Hand',cursive;font-weight:400;margin:.3em 0}h1{font-size:2.3rem;margin:0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px}main{max-width:760px;margin:auto;padding:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;margin:4px 0}textarea{min-height:90px}
+button{cursor:pointer;font-weight:700;margin:3px 2px;white-space:nowrap}button.p,nav button.on{background:var(--ink);color:var(--bg)}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--red);padding-left:10px;margin-top:8px}
+.nota{font:2.2rem 'Gochi Hand';color:var(--red);border:3px solid var(--red);border-radius:50%;padding:4px 16px;display:inline-block;rotate:-6deg}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left}
+label{display:block}.print{display:none}
+.fig{display:block;max-width:180px;max-height:140px;margin:6px 0}.enf{text-align:center;color:var(--c);letter-spacing:12px}.folha{border-radius:18px;background:#fff;color:#111;padding:18px;border:var(--b);font-family:var(--ff);font-size:var(--fs);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.folha h1,.folha h3{color:var(--c);font-family:inherit;font-weight:700}.folha h1{font-size:1.6em}
+.cab{display:flex;gap:14px;align-items:center;border-bottom:4px solid var(--c);padding-bottom:8px}.cab.centro{flex-direction:column;text-align:center}.cab img{max-height:80px;max-width:140px}
+.qs{columns:var(--col);column-gap:24px}.q{break-inside:avoid;margin-bottom:14px}.q p{margin:5px 0}.ln{border-bottom:1px solid #777;height:30px}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--line:#999}header,nav,main,.no{display:none!important}.print{display:block;padding:10px}textarea,.print select{border:1px solid #999}}
+</style></head><body>
+<header><span class="logo">FE</span><h1>Fluent English</h1><div id="sub"></div></header>
+<nav id="nav"></nav><main id="m"></main><div class="print" id="pr"></div>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1c2733;--line:#e1e5ea;--red:#1f4e79;--board:#14324f;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--board);color:#fff;padding:12px max(16px,calc(50% - 380px));border:0}
+header .pato{width:40px;height:40px;background:#fff;border-radius:10px;padding:3px}
+header h1{font-size:1.25rem}header #sub{margin-left:auto;font-size:.85rem;opacity:.8}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.3}h2{font-size:1.1rem}h3{font-size:1rem}
+nav,#n{display:flex;gap:4px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);padding:0 max(8px,calc(50% - 380px))}
+nav button{background:none;color:#5b6775;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 10px;margin:0;font-weight:600}
+nav button.on,nav button:has(b){background:none;color:var(--red);border-bottom-color:var(--red)}
+main{max-width:760px;padding:16px 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px #0000000a}
+input,select,textarea{border:1px solid #c9d1da;border-radius:8px;padding:10px;background:var(--card);color:var(--ink)}
+button{background:var(--card);color:var(--red);border:1px solid #c9d1da;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+button.p,main section button[onclick^="enviar"],main section button[onclick^="perguntar"],main section button[onclick^="assinar"]{background:var(--red);color:#fff;border-color:var(--red)}
+label{margin:8px 0;font-weight:600}.passo label{font-weight:400;border-width:1px;border-radius:8px}
+.nota{font:700 2rem Inter,sans-serif;rotate:none;border-width:2px;border-radius:12px}
+.novo{background:#e8f0f8;color:#1f4e79;border-radius:4px}
+.barra,.barra i{height:8px}.barra i{background:var(--red)}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--card:#18212b;--ink:#e6ebf0;--line:#2b3744;--red:#7fb2e5;color-scheme:dark}button.p,main section button[onclick^="enviar"],main section button[onclick^="perguntar"],main section button[onclick^="assinar"]{color:#10161d}.passo label:has(:checked),.novo{background:#22384f;color:#e6ebf0}}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--line:#999}header,nav,main{display:none!important}}
+</style>
+<style>
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#fff;color:#14324f;font-weight:800}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.grade section{margin:0;border-top:4px solid var(--red)}
+.grande{font-size:2.2rem;font-weight:700;margin:0}.aula{cursor:pointer;border-left:4px solid var(--red)}
+.passo-t{border-left:3px solid var(--line);padding:0 0 18px 16px;opacity:.6}.passo-t.ok,.passo-t.agora{border-color:var(--red);opacity:1}
+@media(min-width:900px){nav,#n{position:fixed;top:64px;bottom:0;left:0;width:200px;flex-direction:column;padding:12px 0;border-right:1px solid var(--line);overflow-y:auto}nav button,#n button{text-align:left;border-bottom:0;border-left:3px solid transparent;flex:none}nav button.on,#n button:has(b){border-left-color:var(--red)}main{margin-left:max(220px,calc(50% - 380px))}header{padding-left:16px;min-height:64px}}
+#cert{display:none}@media print{body:has(#cert)>*{display:none!important}body>#cert{display:block!important;background:#fff;color:#14324f;text-align:center}#cert>div{border:6px double #14324f;padding:60px 30px}}
+</style>
+<style>.selo{display:inline-block;min-width:42px;padding:2px 8px;border-radius:8px;background:#1b7f4b;color:#fff;text-align:center;font-weight:700}
+.liga{position:relative;display:flex;justify-content:space-between;gap:56px}.liga>div{flex:1}.liga svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.liga line{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.item{border:2px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;min-height:48px;display:grid;place-items:center;text-align:center;cursor:pointer;touch-action:none;user-select:none}.item.sel{border-color:var(--red)}.item img{max-width:100%;max-height:80px;pointer-events:none}
+.ficha{touch-action:none;user-select:none}.frase{font-size:1.15rem;line-height:2.6}.vaga{min-width:70px;border:0;border-bottom:3px solid var(--red);border-radius:0;margin:0 3px}</style>
+<script>
+const SYL=`A1 Primeiros contatos: alfabeto, pronúncia das letras, diferenças português/inglês, sons de vogais e consoantes, fonética, greetings, goodbyes, apresentações, nome, idade, nacionalidade, países, expressões de educação, comandos de sala
+A1 Pronomes e frases: subject e object pronouns, possessive adjectives e pronouns, demonstratives, a/an/the, nouns, plural regular e irregular, gênero, adjetivos e sua ordem, estrutura da frase
+A1 Verbo To Be: am/is/are, afirmativa, negativa, interrogativa, contrações, respostas curtas, profissões, nacionalidades, características, sentimentos
+A1 Números, datas e horas: 0 a 1.000.000, ordinais, idade, dias, meses, estações, datas, horas, AM/PM, preços, telefone
+A1 Vocabulário essencial: cores, formas, família, corpo, roupas, animais, comidas, bebidas, objetos da casa e escola, profissões, cidade, transportes, países e continentes, clima, aparência, personalidade, emoções
+A1 Simple Present: verbos comuns, afirmativa, don't/doesn't, do/does, he/she/it, s/es/ies, have/has, like, want, need, know, advérbios e expressões de frequência, rotina, hábitos, preferências
+A1 There to be e preposições: there is/are, there was/were, some/any, much/many, a lot of, a few/a little, lugar, in/on/at, next to/near/in front of, descrever ambientes, localizar objetos
+A1 Perguntas: what, where, when, who, why, which, whose, how, how much/many, how often, how long, how old, to be, do/does, respostas curtas e completas
+A1 Habilidades iniciais: can/can't, permissão, pedidos, instruções, imperative, love/like/hate/prefer + gerúndio, present continuous (+ negativa e pergunta), simple present x continuous
+A2 Passado: simple past, was/were, regulares, irregulares, ED e pronúncia, didn't, did, expressões de tempo, ago, narrar, infância, experiências
+A2 Futuro: will, won't, going to, diferenças, planos, previsões, promessas, decisões, perguntas, expressões de tempo
+A2 Comparações: comparativos, superlativos, er/est, more/most, irregulares, as...as, less/least, pessoas, lugares, objetos
+A2 Quantidade: countable/uncountable, a/an/some, any, much/many, few/little, a few/a little, enough, too much/many, too/very, both/either/neither
+A2 Modais: must, have to, should, could, may, might, would, would like, let's, had better, be able to, diferenças
+A2 Present Perfect: have/has + particípio, ever/never, already/yet, just, since/for, x simple past, experiências
+A2 Cotidiano: restaurante, compras, preços, informações, saúde, compromissos, hotel, viagens, direções, telefone, convites, aceitar/recusar, desculpas, opiniões, planos
+B1 Tempos verbais: present simple x continuous, past continuous, when/while, present perfect e continuous, past perfect, future continuous, future perfect, revisão, narrativas
+B1 Conditionals: zero, first, second, diferenças, unless, as long as, in case, hipóteses, if I were you
+B1 Passiva e discurso indireto: active x passive (presente, passado, futuro), reported speech, say/tell, mudanças de tempo e pronomes, reported questions
+B1 Verbos e construções: gerund x infinitive, phrasal verbs (separáveis e inseparáveis), used to, be/get used to, make/do, get/take, have something done
+B1 Conectivos e textos: and/but/or/so, because (of), although/though, however, therefore, despite, while/whereas, moreover, sequência, parágrafos, coesão, narrativas, opiniões, e-mails
+B1 Conversação: opiniões, concordar, dúvida, certeza, histórias, experiências, problemas e soluções, debates, sentimentos, apresentações, argumentar, conversa espontânea
+B2 Gramática avançada: future perfect (continuous), past perfect continuous, mixed e third conditionals, wish/if only, would rather, had better, deduction, should/could have, inversion, causative, relative clauses (defining, non-defining, reduced)
+B2 Vocabulário: idioms, collocations, phrasal verbs, false friends, sinônimos e antônimos, word formation, prefixos, sufixos, formal/informal, slang, conversação, acadêmico, profissional, tecnológico, abstrato
+B2 Comunicação: debates, argumentação, persuasão, negociação, apresentações formais, entrevista, discussões, conceitos complexos, ironia, sotaques, naturalidade, paráfrase, resumo, nuances
+B2 Leitura e escrita: textos longos, opinião, notícias, acadêmicos, livros, vídeos, podcasts, ditado, redações, relatórios, argumentos, revisão, pronúncia, fluência
+Contínuo Pronúncia e habilidades: listening, speaking, reading, writing, TH, R e H, vogais curtas e longas, word e sentence stress, connected speech, entonação`;
+const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+const hoje=()=>new Date().toLocaleDateString('sv');
+let D={key:'',model:'',prof:'Teacher',aluno:'meu namorado',mat:'Inglês',syl:SYL,fracos:'',dadas:'',quiz:[],notas:[],pres:{},doc:'',f:{},sala:'',senha:'',caixa:[]};
+const F0={escola:'Fluent English',instr:'Leia com calma e responda com atenção. You can do it!',logo:'',enf:'♡ ✿ ♡ ✿ ♡',cor:'#d6337a',fonte:'Quicksand,sans-serif',tam:'15px',borda:'4px dotted',cab:'lado',col:'1',linhas:'3',valor:'10'};
+try{Object.assign(D,JSON.parse(localStorage.belly||'{}'))}catch(e){}
+if(D.f?.escola=='Northbridge English')D.f.escola='Fluent English';if(D.prof=='Teacher Belly')D.prof='Teacher';if(D.f?.escola=='Teacher Belly')D.f.escola='Fluent English';
+let gtoken='',nuvem=false,espera;
+const save=()=>{if(D.quiz.length||D.notas.length||Object.keys(D.pres).length)D.quando=Date.now();if(nuvem){clearTimeout(espera);espera=setTimeout(copiar,4000)}try{localStorage.belly=JSON.stringify(D)}catch(e){alert('Não consegui salvar. Faça um backup em Ajustes.')}};
+const opts=(a,s)=>a.map(x=>`<option ${x==s?'selected':''}>${E(x)}</option>`).join('');
+const S=h=>`<section>${h}</section>`,B=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
+
+async function api(path,body){
+ if(!D.key)throw Error('Cole sua chave do Gemini em Ajustes.');
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/'+path,{method:body?'POST':'GET',headers:{'x-goog-api-key':D.key,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j}
+const campo=(id,t)=>`<label>${t}<input type="file" id="${id}" multiple accept="image/*,.pdf,.txt"></label>`;
+async function ler(id){const fs=[...$(id).files];if(fs.reduce((t,f)=>t+f.size,0)>14e6)throw Error('Arquivos grandes demais (máximo 14 MB no total).');
+ return Promise.all(fs.map(f=>new Promise((ok,no)=>{const l=new FileReader();l.onload=()=>ok({inlineData:{mimeType:f.type||'text/plain',data:l.result.split(',')[1]}});l.onerror=no;l.readAsDataURL(f)})))}
+async function ia(p,json,arq=[]){
+ if(!D.model)await modelos();
+ const j=await api(D.model+':generateContent',{systemInstruction:{parts:[{text:`Você orienta ${D.prof}, professora iniciante de ${D.mat}, que ensina ${D.aluno}, adulto. Responda em português do Brasil, com passos simples, como se explicasse para uma criança, com exemplos e sem markdown.`}]},contents:[{parts:[{text:p},...arq]}],...(json&&{generationConfig:{responseMimeType:'application/json'}})});
+ const t=j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('');if(!t)throw Error('A IA não respondeu. Tente de novo.');
+ return json?JSON.parse(t):t}
+async function modelos(){
+ const l=(await api('models?pageSize=200')).models.filter(m=>m.supportedGenerationMethods.includes('generateContent')).map(m=>m.name);
+ const f=l.filter(n=>/gemini-[\d.]+-flash$/.test(n)).sort().reverse();
+ if(!D.model)D.model=f[0]||l[0];save();return l}
+async function run(el,fn){const o=$(el);o.textContent='Pensando…';try{await fn(o)}catch(e){o.textContent='Não deu certo: '+e.message}}
+
+if(!/^C2 /m.test(D.syl)&&D.mat=='Inglês')D.syl+='\nC1 Avançado: ênfase e inversão, cleft sentences, hedging, conectivos avançados, idioms e collocations, registro formal e informal, textos longos e complexos, argumentação\nC2 Proficiência: nuances e ironia, estilo, expressões idiomáticas, textos acadêmicos e literários, debates espontâneos, resumo de várias fontes, sotaques variados';
+const situacao=()=>{const p=Object.values(D.pres),f=p.length?Math.round(100*p.filter(x=>x=='Falta').length/p.length):0,m=media();return `<p><b>${m==null?'Sem notas ainda':m>=cfg().corte&&f<25?'Aprovado':'Reprovado até agora'}</b> (média ${m??'-'}, faltas ${f}%)</p>`};
+const T={'Início':inicio,Aula:aula,Folha:modelo,Atividades:ativ,Corrigir:corr,Boletim:bol,Sala:sala,Ajustes:aj};let tab='Início';
+function go(t){tab=t;$('sub').textContent=`${D.mat} com ${D.prof}`;$('nav').innerHTML=Object.keys(T).map(n=>B(n,`go('${n}')`,n==t?'on':'')).join('');$('m').innerHTML=(HELP[t]?`<p>${HELP[t]}</p>`:'')+T[t]()}
+const temas=()=>D.syl.split('\n').filter(Boolean);
+const seletor=()=>`<label>Módulo<select id="mod">${opts(temas().map(l=>l.split(':')[0]))}</select></label><label>Assunto específico (ou escreva outro)<input id="tema" placeholder="ex.: am, is, are"></label>`;
+const assunto=()=>v('tema')||temas().find(l=>l.startsWith(v('mod')))||v('mod');
+
+const P={'Como ensinar':'Me ensine este assunto do zero e depois diga como explicá-lo: analogias, o que falar, erros comuns, como saber se ele entendeu.',
+'Roteiro de 60 min':'Monte um roteiro com falas prontas: 10 min revisão, 15 explicação, 15 exercícios, 10 conversação, 10 avaliação. Inclua gabaritos.',
+'Resumo':'Faça um resumo curto do que ensinar agora, com 5 exemplos em inglês traduzidos e a pronúncia aproximada.',
+'Texto e atividades':'Escreva um texto curto em inglês no nível do assunto, com tradução, 5 perguntas, um exercício de ligar e gabarito.'};
+function aula(){return S(`<h2>O que vamos ensinar?</h2>${seletor()}${Object.keys(P).map(k=>B(k,`pedir('${k}')`)).join('')}`)+
+S(`<h2>Cronograma</h2><input id="disp" placeholder="ex.: terça e sábado, 1 hora">${B('Montar cronograma',"crono()",'p')}`)+
+S(`<div class="out" id="res">${E(D.doc)||'Escolha um assunto e toque em um botão.'}</div>${B('Salvar em PDF',"pdf(`<div class=out>${E(D.doc)}</div>`)")}`)}
+const gera=p=>run('res',async o=>{D.doc=await ia(p);save();o.textContent=D.doc});
+const pedir=k=>gera(`${P[k]}\nAssunto: ${assunto()}\nPontos fracos dele: ${D.fracos||'ainda não sei'}`);
+const crono=()=>gera(`Hoje é ${hoje()}. Monte um cronograma de 8 semanas. Disponibilidade: ${v('disp')}. Siga a ordem, sem pular, com prova ao fim de cada módulo. Pontos fracos: ${D.fracos}. Notas: ${resumo()}. Matéria:\n${D.syl}`);
+
+let q=null;
+const NIV=[['facil','Fácil'],['media','Média'],['dificil','Difícil']],NOMEN={facil:'fácil',media:'média',dificil:'difícil'},
+DESCN={facil:'reconhecer ou lembrar vocabulário e regras básicas, uma única ideia por questão',media:'aplicar a regra em frases novas, com algum raciocínio',dificil:'produzir, interpretar ou combinar vários conceitos, com pegadinhas comuns'};
+function ativ(){return S(`<h2>Criar quiz ou prova</h2><label>O que já ensinei (aulas e atividades)<textarea onchange="D.dadas=this.value;save()" placeholder="ex.: 10/12: cumprimentos, verbo to be, cores">${E(D.dadas)}</textarea></label>${campo('af','Fotos ou arquivos das aulas (opcional)')}<label><input type="checkbox" id="so"> Usar só o que já ensinei</label>${seletor()}<label>Tipo<select id="tipo">${opts(['Quiz','Prova','Trabalho'])}</select></label><h3>Dificuldade</h3><p>Diga quantas questões de cada nível. A IA marca o nível de cada uma. Depois você pode mudar o nível e os pontos de cada questão.</p><label>Fáceis<input id="nf" type="number" min="0" value="3"></label><label>Médias<input id="nm" type="number" min="0" value="3"></label><label>Difíceis<input id="nd" type="number" min="0" value="2"></label><label>Pontos de cada fácil<input id="pf" type="number" step="0.5" value="1"></label><label>Pontos de cada média<input id="pm" type="number" step="0.5" value="2"></label><label>Pontos de cada difícil<input id="pd" type="number" step="0.5" value="3"></label>${B('Criar com IA',"criar()",'p')}${B('Criar em branco',"novo()")}<div id="st"></div>`)+S(`<h2>Atividade com figuras</h2><input id="fn" placeholder="Título da folha"><input id="perg" value="Que objeto é esse? Escreva o nome em inglês."><label>Suas imagens<input type="file" id="figs" accept="image/*" multiple></label>${B('IA monta a folha',"figuras(true)",'p')}${B('Montar sem IA',"figuras(false)")}<div id="fg"></div>`)+
+(q?S(`<h2>${E(q.nome)}</h2>${extras()}${q.texto?`<div class="out">${E(q.texto)}</div>`:''}${resumoQ()}<p id="rq"></p><ol>${q.qs.map((x,i)=>`<li>${E(x.q)}${x.img?`<img class="fig" src="${x.img}" alt="figura">`:''}<br><small>${x.t=='mc'?'Resposta: '+E(x.o[x.c]):x.t=='lig'?E(x.pairs.map(p=>p.join(' = ')).join('; ')):'Esperado: '+E(x.r)}</small> <input type="number" step="0.5" style="width:80px" value="${x.p||1}" onchange="q.qs[${i}].p=+this.value;save();go(tab)"> pts <select onchange="q.qs[${i}].nivel=this.value;save();go(tab)">${NIV.map(([k,n])=>`<option value="${k}" ${(x.nivel||'media')==k?'selected':''}>${n}</option>`).join('')}</select> ${B('Refazer neste nível',`refazerQ(${i})`)}${B('Subir',`sobe(${i})`)}${B('Tirar',`q.qs.splice(${i},1);save();go(tab)`)}</li>`).join('')}</ol>
+<details><summary>Adicionar questão (escrita, múltipla escolha ou com figura)</summary><input id="mq" placeholder="Pergunta"><input id="mo" placeholder="Alternativas separadas por ; (a 1ª é a certa). Vazio = dissertativa"><input id="mr" placeholder="Resposta esperada (se for escrita)"><label>Figura (opcional)<input type="file" id="mf" accept="image/*"></label>${B('Adicionar',"add()")}<p id="ma2"></p></details>
+${B('Baixar quiz para ele',"arquivo()",'p')}${B('Enviar para a sala dele',"publicar()",'p')}${B('Copiar link',"link()")}${B('Prova em PDF',"pdf(folha(q))")}${B('Gabarito em PDF',"pdf(gab(q))")}<div id="lk"></div>`):'')+
+S(`<h2>Salvos</h2>${D.quiz.map((x,i)=>B(E(x.nome),`q=D.quiz[${i}];go(tab)`)).join('')||'Nenhum ainda.'}`)}
+function guarda(x){q=x;D.quiz.unshift(x);save();go('Atividades')}
+const novo=()=>guarda({id:Date.now(),nome:v('tipo')+': '+v('mod'),qs:[]});
+const criar=()=>run('st',async()=>{const so=$('so').checked,tipo=v('tipo');const arq=await ler('af');if(so&&!D.dadas.trim()&&!arq.length)throw Error('Escreva primeiro o que você já ensinou.');
+ const a=so?'somente o que já foi ensinado, sem nada além disso, variando os exercícios: '+D.dadas:assunto(),nome=tipo+': '+(so?'revisão '+hoje():v('tema')||v('mod'));
+ const nf=Math.max(0,+v('nf')||0),nm=Math.max(0,+v('nm')||0),nd=Math.max(0,+v('nd')||0),pts={facil:+v('pf')||1,media:+v('pm')||2,dificil:+v('pd')||3};
+ if(nf+nm+nd<1)throw Error('Coloque quantas questões de cada nível.');
+ const r=await ia(`Crie ${tipo} com exatamente ${nf+nm+nd} questões sobre: ${a}. Nível atual dele: ${cfg().nivel}. Distribua assim: ${nf} fáceis, ${nm} médias e ${nd} difíceis. Fácil: ${DESCN.facil}. Média: ${DESCN.media}. Difícil: ${DESCN.dificil}. Em cada questão, informe "nivel" (facil, media ou dificil). Misture tipos e inclua um texto curto em inglês para interpretação. JSON: {"texto":"","qs":[{"t":"mc","nivel":"facil","q":"","o":["","","",""],"c":0},{"t":"dis","nivel":"media","q":"","r":"resposta esperada"},{"t":"lig","nivel":"dificil","q":"Ligue","pairs":[["dog","cachorro"]]}]}. Em "lig" não repita itens.${arq.length?' Use os arquivos anexos como material ensinado.':''}`,true,arq);
+ r.qs.forEach(x=>{if(!NOMEN[x.nivel])x.nivel='media';x.p=pts[x.nivel]});
+ guarda({id:Date.now(),nome,texto:r.texto,qs:r.qs})});
+const resumoQ=()=>{if(!q.qs.length)return'';const c=k=>q.qs.filter(x=>(x.nivel||'media')==k).length,tot=q.qs.reduce((s,x)=>s+(+x.p||1),0);return `<p><b>${c('facil')} fáceis, ${c('media')} médias, ${c('dificil')} difíceis. Total: ${Math.round(tot*100)/100} pontos.</b></p>`};
+const refazerQ=i=>run('rq',async o=>{const x=q.qs[i],nv=x.nivel||'media';if(x.t=='img')throw Error('Questões com figura não podem ser refeitas pela IA.');
+ const r=await ia(`Reescreva a questão abaixo no nível ${NOMEN[nv]} (${DESCN[nv]}), sobre ${q.assunto||q.nome}, mantendo o tipo "${x.t}". Questão atual: ${JSON.stringify({...x,img:undefined})}. Responda só com a nova questão em JSON, no mesmo formato: mc {"t":"mc","q":"","o":["","","",""],"c":0}, dis {"t":"dis","q":"","r":""}, lig {"t":"lig","q":"Ligue","pairs":[["",""]]}.`,true);
+ if(!r.t||!r.q)throw Error('A IA devolveu algo incompleto. Tente de novo.');q.qs[i]={...r,t:x.t,nivel:nv,p:x.p,img:x.img};save();go(tab)});
+function sobe(i){if(i){q.qs.splice(i-1,0,...q.qs.splice(i,1));save();go(tab)}}
+const add=()=>run('ma2',async()=>{const t=v('mq'),o=v('mo').split(';').map(x=>x.trim()).filter(Boolean),f=$('mf').files[0];if(!t)throw Error('Escreva a pergunta.');if(o.length==1)throw Error('Coloque pelo menos 2 alternativas, ou deixe vazio.');
+ const img=f?await reduz(f,400,'image/jpeg'):undefined;
+ if(o.length){const c=o[0];o.sort(()=>Math.random()-.5);q.qs.push({t:'mc',q:t,o,c:o.indexOf(c),img})}else q.qs.push({t:img?'img':'dis',q:t,r:v('mr'),img});save();go(tab)});
+function folha(z){const f={...F0,...D.f},d=x=>x.pairs.map(p=>p[1]).sort();
+ return `<div class="folha" style="--c:${f.cor};--ff:${f.fonte};--fs:${f.tam};--col:${f.col};--b:${f.borda=='none'?'0':f.borda+' '+f.cor}"><div class="enf">${f.enf}</div><div class="cab ${f.cab}">${f.logo?`<img src="${f.logo}" alt="logo">`:''}<div><h3>${E(f.escola)}</h3><h1>${E(z.nome)}</h1></div></div>
+ <p>Nome: ______________________ Data: ___/___/___ Nota: _____ / ${E(f.valor)}</p><p><i>${E(z.apoio||f.instr)}</i></p><p style="white-space:pre-wrap">${E(z.texto)}</p><div class="qs">`+
+ z.qs.map((x,i)=>`<div class="q"><p><b>${i+1}. ${E(x.q)}</b> <small>(${x.p||1} pt)</small></p>${x.img?`<img class="fig" src="${x.img}" alt="figura">`:''}${x.t=='mc'?x.o.map(o=>`<p>◯ ${E(o)}</p>`).join(''):x.t=='lig'?`<table>${x.pairs.map((p,j)=>`<tr><td>${E(p[0])} •</td><td>• ${E(d(x)[j])}</td></tr>`).join('')}</table>`:'<div class="ln"></div>'.repeat(+f.linhas)}</div>`).join('')+'</div></div>'}
+const EX={nome:'Prova: Verbo To Be',texto:'',qs:[{t:'mc',q:'I ___ a student.',o:['am','is','are'],c:0},{t:'dis',q:'Apresente-se em inglês.'}]};
+function modelo(){const f={...F0,...D.f};
+ const t=(k,n,tp='text')=>`<label>${n}<input type="${tp}" value="${E(f[k])}" onchange="muda('${k}',this.value)"></label>`;
+ const o=(k,n,l)=>`<label>${n}<select onchange="muda('${k}',this.value)">${l.map(([val,txt])=>`<option value="${val}" ${f[k]==val?'selected':''}>${txt}</option>`).join('')}</select></label>`;
+ return S(t('escola','Nome da escola')+`<label>Logo (uma imagem)<input type="file" accept="image/*" onchange="logo(this.files[0])"></label>${B('Tirar logo',"muda('logo','')")}`+t('cor','Cor da folha','color')+
+ o('fonte','Letra',[['Quicksand,sans-serif','Delicada'],['Nunito,sans-serif','Redondinha'],["'Baloo 2',cursive",'Gordinha'],["'Comic Neue',cursive",'Gibi'],["'Patrick Hand',cursive",'Letra de professora'],["'Indie Flower',cursive",'Caderninho'],["'Pacifico',cursive",'Cursiva'],["'Gochi Hand',cursive",'Escrita à mão'],['Georgia,serif','Clássica'],['Arial,sans-serif','Simples']])+o('tam','Tamanho da letra',[['13px','Pequena'],['15px','Média'],['18px','Grande']])+
+ o('borda','Moldura',[['3px solid','Linha'],['6px double','Dupla'],['4px dashed','Tracejada'],['4px dotted','Bolinhas'],['none','Sem moldura']])+o('cab','Cabeçalho',[['lado','Logo ao lado'],['centro','Tudo no centro']])+
+ o('col','Colunas das questões',[['1','Uma'],['2','Duas']])+o('linhas','Linhas para resposta escrita',[['2','2'],['3','3'],['5','5'],['8','8']])+o('enf','Enfeite',[['♡ ✿ ♡ ✿ ♡','Corações e flores'],['★ ☆ ★ ☆ ★','Estrelas'],['ʚ♡ɞ','Coração com asas'],['','Sem enfeite']])+t('valor','A prova vale')+t('instr','Recado no topo'))+
+ S(`<h2>Como vai ficar</h2>${folha(q&&q.qs.length?q:EX)}`)}
+const muda=(k,val)=>{D.f={...D.f,[k]:val};save();go(tab)};
+const reduz=(file,max,tipo)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=im.width*k;c.height=im.height*k;if(tipo=='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(tipo,.8))};im.onerror=()=>no(Error('Não consegui abrir essa imagem. Use JPG ou PNG.'));im.src=URL.createObjectURL(file)});
+const logo=async file=>muda('logo',await reduz(file,300,'image/png'));
+const figuras=usarIA=>run('fg',async()=>{const fs=[...$('figs').files];if(!fs.length)throw Error('Escolha as imagens primeiro.');
+ const imgs=await Promise.all(fs.map(f=>reduz(f,400,'image/jpeg'))),per=v('perg')||'Que objeto é esse? Escreva o nome em inglês.';
+ let r=[];if(usarIA){r=(await ia(`São ${imgs.length} imagens, nesta ordem. Para a pergunta "${per}", dê a resposta esperada de cada uma. JSON: {"r":["resposta"]}`,true,imgs.map(i=>({inlineData:{mimeType:'image/jpeg',data:i.split(',')[1]}})))).r}
+ guarda({id:Date.now(),nome:v('fn')||'Atividade com figuras',qs:imgs.map((img,i)=>({t:'img',q:per,img,r:r[i]||''}))})});
+function inicio(){return S(`<h2>Painel da professora</h2>`+[['Ajustes','1. Ligar a IA','Só na primeira vez: cole sua chave do Gemini.'],['Aula','2. Preparar a aula','Aprenda o assunto e veja como explicar.'],['Folha','3. Deixar a prova bonita','Escolha logo, cores e disposição.'],['Atividades','4. Criar a atividade','Depois baixe em PDF ou mande para ele.'],['Corrigir','5. Corrigir','Receba pela Sala ou envie uma foto.'],['Boletim','6. Acompanhar','Notas, presença e pontos fracos.']].map(([a,b,c])=>`<p>${B(b,`go('${a}')`,'p')}<br>${c}</p>`).join(''))}
+const HELP={Aula:'Escolha o assunto e toque no que você precisa.',Atividades:'Escolha o assunto e toque em "Criar com IA". Leia as questões antes de entregar.',Folha:'Mude as opções e veja o resultado embaixo. Vale para todas as provas.',Corrigir:'Confira a correção da IA antes de lançar a nota.',Boletim:'Marque a presença no dia da aula.',Ajustes:'A chave é gratuita em aistudio.google.com.'};
+const gab=z=>`<h1>Gabarito: ${E(z.nome)}</h1><ol>${z.qs.map(x=>`<li>${E(x.t=='mc'?x.o[x.c]:x.t=='lig'?x.pairs.map(p=>p.join(' = ')).join('; '):x.r)}</li>`).join('')}</ol>`;
+function pdf(h){$('pr').innerHTML=h;print()}
+const pub=()=>enc({id:q.id,nome:q.nome,tempo:q.tempo,apoio:q.apoio,assunto:q.assunto,prazo:q.prazo,de:q.de,texto:q.texto,qs:q.qs.map(x=>x.t=='mc'?{t:x.t,q:x.q,o:x.o,img:x.img}:x.t=='lig'?{t:x.t,q:x.q,img:x.img,e:x.pairs.map(p=>p[0]),d:x.pairs.map(p=>p[1]).sort()}:{t:x.t,q:x.q,img:x.img})});
+function link(){if(q.qs.some(x=>x.img)){$('lk').textContent='Com figuras o link fica grande demais. Use "Baixar quiz para ele".';return}
+ const u=location.href.split('#')[0]+'#q='+pub();
+ $('lk').innerHTML=(location.protocol=='file:'?'<p><b>Coloque o site online antes: este link não abre no celular dele.</b></p>':'')+`<textarea readonly>${E(u)}</textarea>`;navigator.clipboard?.writeText(u)}
+
+function arquivo(){const c=document.documentElement.cloneNode(true);['sub','nav','m','pr'].forEach(i=>c.querySelector('#'+i).innerHTML='');
+ const t=document.createElement('script');t.textContent=`window.QZ='${pub()}'`;c.querySelector('head').appendChild(t);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+c.outerHTML],{type:'text/html'}));a.download='quiz.html';a.click()}
+function corr(){return S(`<h2>Corrigir quiz ou prova</h2><p>As entregas dele chegam na aba <b>Sala</b>. Toque em "Atualizar" e depois em "Corrigir": a correção aparece aqui.</p><details><summary>Só se ele usou o arquivo quiz.html</summary><textarea id="cod" placeholder="Cole o código dele"></textarea>${B('Corrigir código',"corrigir()")}</details><div id="c"></div>`)+
+S(`<h2>Corrigir trabalho</h2><input id="tn" placeholder="Nome do trabalho"><textarea id="tr" placeholder="Enunciado e resposta dele (ou instruções)"></textarea>${campo('tf','Foto ou PDF do trabalho ou prova')}${B('Corrigir com IA',"trabalho()")}<div id="t"></div>`)}
+let alvo;
+const IAQ='Avalie também indícios de texto feito por IA (baixo, médio ou alto), avisando no comentário que isso não é prova. JSON: {"nota":0,"coment":"correção questão por questão","fracos":"pontos fracos em poucas palavras","devolutiva":"onde ele errou e o certo, escrito pela professora para o aluno, sem citar IA nem indícios"}';
+let C;
+const corrigir=()=>run('c',async o=>{let a;try{a=dec(v('cod'))}catch(e){throw Error('Código incompleto.')}
+ const z=D.quiz.find(x=>x.id==a.id);if(!z)throw Error('Esta atividade não está salva neste aparelho.');
+ const arq=[];for(const f of a.arq||[])if(/^(image|text)\/|pdf/.test(f.t))arq.push({inlineData:{mimeType:f.t,data:(await chama({acao:'baixar',id:f.id})).data}});
+ const qs=z.qs.length?z.qs:[{t:'dis',q:z.texto||z.nome,p:10}];
+ const itens=qs.map((x,i)=>{const r=a.a[i],p=x.p||1;let f=0;if(x.t=='mc')f=+(r===x.o[x.c]);if(x.t=='lig')f=x.pairs.filter((y,j)=>r?.[j]===y[1]).length/x.pairs.length;
+  return {q:x.q,nv:x.nivel,resp:Array.isArray(r)?r.join('; '):r||a.texto||'',max:p,pts:+(f*p).toFixed(2),com:'',ab:x.t!='mc'&&x.t!='lig',certo:x.t=='mc'?x.o[x.c]:x.t=='lig'?x.pairs.map(y=>y.join(' = ')).join('; '):x.r}});
+ const r=await ia(`Corrija. Itens: ${JSON.stringify(itens)}. Texto entregue: ${a.texto||''}. Para cada item, na ordem, dê "f" de 0 a 1 (acerto) e "com" (comentário da professora ao aluno, sem citar IA). Em "aviso", diga à professora os indícios de texto feito por IA, lembrando que não é prova. JSON: {"itens":[{"f":0,"com":""}],"devolutiva":"recado geral ao aluno","fracos":"","aviso":""}`,true,arq);
+ itens.forEach((x,i)=>{const y=r.itens?.[i]||{};if(x.ab)x.pts=+((y.f||0)*x.max).toFixed(2);x.com=y.com||''});
+ painel(o,{tid:z.id,nome:z.nome,tp:z.nome.split(':')[0],assunto:z.assunto,prazo:z.prazo,multa:z.multa,itens,r,arq:a.arq||[],entrega:a.d,s:a.s,tent:a.tent})});
+const trabalho=()=>run('t',async o=>{const arq=await ler('tf');if(!arq.length&&!v('tr'))throw Error('Envie um arquivo ou cole o texto.');
+ const r=await ia(`Corrija: ${v('tr')}. JSON: {"nota":0,"devolutiva":"recado ao aluno, sem citar IA","fracos":""}`,true,arq);
+ painel(o,{tid:0,nome:v('tn')||'Trabalho',tp:'Trabalho',itens:[{q:'Trabalho',resp:v('tr'),max:100,pts:r.nota||0,com:''}],r,arq:[]})});
+function painel(o,c){C=c;C.fotos=[];const tarde=c.prazo&&c.entrega>c.prazo;
+ o.innerHTML=(c.tent?`<p><b>Chance ${c.tent} de 2.</b> Se ele fez duas, devolva a nota da que teve mais acertos.</p>`:'')+(c.r.aviso?`<p><small>Só para você: ${E(c.r.aviso)} ${c.s?`Tempo ${c.s.seg}s, colou ${c.s.colou}, saiu ${c.s.sai}.`:''}</small></p>`:'')+c.itens.map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b>${x.nv&&NOMEN[x.nv]?` <small>(${NOMEN[x.nv]})</small>`:''}<div class="out">Ele: ${E(x.resp)}\nCerto: ${E(x.certo||'')}</div><label>Pontos (de ${x.max})<input type="number" step="0.5" id="p${i}" value="${x.pts}"></label><textarea id="c${i}" placeholder="Onde errou">${E(x.com)}</textarea><input type="file" id="x${i}" multiple>`).join('')+
+ c.arq.filter(f=>f.t.startsWith('image')).map(f=>B('Riscar a foto '+E(f.n),`riscarDele('${E(f.id)}','${E(f.t)}')`)).join('')+
+ `<label>Riscar outra imagem<input type="file" accept="image/*" onchange="riscar(URL.createObjectURL(this.files[0]))"></label><p id="nf2"></p>
+ <label>Recado geral<textarea id="rec">${E(c.r.devolutiva)}</textarea></label><label>Tipo<select id="tp">${opts(['Atividade','Quiz','Prova','Trabalho','Tarefa'],c.tp)}</select></label><label>Assunto<input id="as" value="${E(c.assunto||c.nome)}"></label>
+ ${tarde?`<label>Entregue com atraso. Descontar (%)<input id="mu2" type="number" value="${c.multa||0}"></label>`:''}${B('Devolver com nota',"lancar()",'p')}${B('Correção em PDF',"pdfCor()")}<div id="dv"></div>`}
+const riscarDele=async(id,t)=>{try{riscar(`data:${t};base64,${(await chama({acao:'baixar',id})).data}`)}catch(e){alert(e.message)}};
+function riscar(src){const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),o=document.createElement('div'),c=document.createElement('canvas'),g=c.getContext('2d');c.width=im.width*k;c.height=im.height*k;g.drawImage(im,0,0,c.width,c.height);
+ o.style='position:fixed;inset:0;background:#000d;overflow:auto;z-index:9;padding:8px';c.style='max-width:100%;touch-action:none;display:block';let texto=false,d=false;
+ const pos=e=>[e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight];
+ c.onpointerdown=e=>{g.strokeStyle=g.fillStyle='#e00';g.lineWidth=4;g.font='28px sans-serif';if(texto){const t=prompt('Escreva:');if(t)g.fillText(t,...pos(e))}else{d=true;g.beginPath();g.moveTo(...pos(e))}};
+ c.onpointermove=e=>{if(d){g.lineTo(...pos(e));g.stroke()}};c.onpointerup=c.onpointercancel=()=>d=false;
+ const bt=(n,f)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;o.appendChild(b)};
+ bt('Caneta',()=>texto=false);bt('Escrever',()=>texto=true);bt('Guardar marcação',()=>{C.fotos.push(c.toDataURL('image/jpeg',.8));$('nf2').textContent=C.fotos.length+' imagem(ns) marcada(s).';o.remove()});bt('Cancelar',()=>o.remove());o.appendChild(c);document.body.appendChild(o)};im.src=src}
+const pdfCor=()=>pdf(`<h1>${E(C.nome)}</h1>`+C.itens.map((x,i)=>`<p><b>${i+1}. ${E(x.q)}</b><br>Resposta: ${E(x.resp)}<br>Pontos: ${E(v('p'+i))} de ${x.max}<br>${E(v('c'+i))}</p>`).join('')+`<p>${E(v('rec'))}</p>`+C.fotos.map(f=>`<img src="${f}" style="max-width:100%">`).join(''));
+async function subir(nome,tipo,data){return (await chama({acao:'subir',nome,tipo,data})).arq}
+async function publicarNota(n){if(n.tid)D.notas=D.notas.filter(x=>x.tid!==n.tid);D.notas.push(n);save();if(D.sala)await naSala({acao:'nota',n})}
+const lancar=()=>run('dv',async o=>{const itens=[];let tot=0,max=0;
+ for(const [i,x] of C.itens.entries()){const pts=Math.max(0,Math.min(x.max,+v('p'+i))),arq=[];tot+=pts;max+=x.max;for(const f of $('x'+i).files)arq.push(await subir(f.name,f.type||'application/octet-stream',await b64(f)));itens.push({q:x.q,resp:x.resp,pts,max:x.max,com:v('c'+i),arq})}
+ const anexos=[];for(const [i,f] of C.fotos.entries())anexos.push(await subir('correcao'+(i+1)+'.jpg','image/jpeg',f.split(',')[1]));
+ let n=Math.round(100*tot/(max||1));if($('mu2'))n=Math.round(n*(1-Math.min(100,+v('mu2'))/100));
+ const ex=D.notas.find(x=>x.tid===C.tid&&!x.falt),tt=(D.tar||[]).find(x=>x.id===C.tid);
+ if(ex&&ex.n>n&&!confirm('Já existe nota '+ex.n+(ex.tent?' (chance '+ex.tent+')':'')+', maior que esta ('+n+'). Substituir mesmo assim?')){o.textContent='Cancelado.';return}
+ if(tt&&+tt.tempo>0&&D.caixa.filter(r=>r.id===C.tid).length<2&&!confirm('A 2ª chance ainda não foi feita. Se devolver agora, ele não poderá usá-la. Continuar?')){o.textContent='Cancelado.';return}
+ await publicarNota({d:hoje(),tid:C.tid,nome:C.nome,m:D.mat,assunto:v('as'),tp:v('tp'),n,nota:n,recado:v('rec'),itens,anexos,tent:C.tent});
+ if(C.r.fracos)D.fracos=(D.fracos+'\n'+C.r.fracos).trim();save();o.textContent='Devolvido. Nota '+n+'.'});
+const falta=(id)=>{const t=D.tar.find(x=>x.id===id);if(confirm('Lançar 0 como não entregue?'))publicarNota({d:hoje(),tid:t.id,nome:t.nome,m:t.materia,assunto:t.assunto||t.nome,tp:t.tipo,n:0,nota:0,recado:'Não entregue',falt:true}).then(()=>go('Sala')).catch(e=>alert(e.message))};
+const cfg=()=>({nivel:'A1',corte:70,pesos:{Atividade:1,Quiz:1,Prova:3,Trabalho:2,Tarefa:1},...D.perfil});
+const enviarPerfil=()=>{save();if(D.sala)naSala({acao:'perfil',perfil:cfg()}).catch(e=>alert(e.message))};
+const porAssunto=()=>{const c=cfg(),g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).push(x));return Object.entries(g).map(([k,l])=>{let s=0,w=0;l.forEach(x=>{const p=c.pesos[x.tp]??1;s+=x.n*p;w+=p});const m=Math.round(s/(w||1));return `<p>${E(k)}: <b>${m}</b>, ${m>=c.corte?'aprovado':'repetir'}</p>`}).join('')};
+function ajustePerfil(){const c=cfg();return S(`<h2>Nível, pesos e aprovação</h2><label>Nível dele hoje<select onchange="D.perfil={...cfg(),nivel:this.value};enviarPerfil()">${opts(['A0','A1','A2','B1','B2','C1','C2'],c.nivel)}</select></label><label>Nota mínima<input type="number" value="${c.corte}" onchange="D.perfil={...cfg(),corte:+this.value};enviarPerfil()"></label>`+Object.entries(c.pesos).map(([k,p])=>`<label>Peso: ${k}<input type="number" value="${p}" onchange="D.perfil={...cfg(),pesos:{...cfg().pesos,${k}:+this.value}};enviarPerfil()"></label>`).join(''))}
+const extras=()=>[['assunto','Assunto','text'],['apoio','Frase de apoio','text'],['de','Liberar em','date'],['prazo','Entregar até','date'],['multa','Desconto por atraso (%)','number'],['tempo','Tempo em minutos (vazio = sem limite)','number']].map(([k,n,t])=>`<label>${n}<input type="${t}" value="${E(q[k])}" onchange="q.${k}=this.value;save()"></label>`).join('');
+const sit=n=>n>=90?'Dominado':n>=70?'Precisa revisar':'Reestudar';
+const media=()=>{let t=0,w=0;D.notas.forEach(x=>{const p=cfg().pesos[x.tp]??1;t+=x.n*p;w+=p});return w?Math.round(t/w):null};
+const resumo=()=>D.notas.slice(-10).map(x=>x.nome+' '+x.n).join('; ')||'sem notas';
+function boletim(){const p=Object.values(D.pres),f=p.filter(x=>x=='Falta').length;return `<h2>Boletim de ${E(D.aluno)}</h2>${situacao()}${media()!=null?`<div class="nota">${media()}</div> ${sit(media())}`:'Sem notas ainda.'}
+<table><tr><th>Data</th><th>Atividade</th><th>Nota</th></tr>${D.notas.map(x=>`<tr><td>${x.d}</td><td>${E(x.m||D.mat)}: ${E(x.nome)} (${E(x.tp||'Atividade')})</td><td>${x.n}, ${sit(x.n)}</td></tr>`).join('')}</table>${[...new Set(D.notas.map(x=>x.m||D.mat))].map(m=>{const l=D.notas.filter(x=>(x.m||D.mat)==m);return `<p>Média em ${E(m)}: <b>${Math.round(l.reduce((s,x)=>s+x.n,0)/l.length)}</b></p>`}).join('')}<p>Presenças: ${p.length-f}. Faltas: ${f}.</p>
+<table>${Object.entries(D.pres).sort().map(([d,s])=>`<tr><td>${d}</td><td>${s}</td></tr>`).join('')}</table>`}
+function bol(){return ajustePerfil()+S(`<h2>Por assunto</h2>${porAssunto()||'Sem notas.'}`)+S(boletim()+B('Baixar boletim em PDF',"pdf(boletim())")+(D.notas.length?B('Apagar última nota',"confirm('Apagar?')&&(D.notas.pop(),save(),go(tab))"):''))+
+S(`<h2>Chamada</h2><input type="date" id="dia" value="${hoje()}">${B('Presente',"chamada('Presente')")}${B('Falta',"chamada('Falta')")}`)+
+S(`<h2>Pontos fracos</h2><textarea onchange="D.fracos=this.value;save()">${E(D.fracos)}</textarea>${B('Como devo mudar minhas aulas?',"mudar()",'p')}<div class="out" id="mu"></div>`)}
+function chamada(s){const dia=v('dia');D.pres[dia]=s;save();go(tab);if(D.sala)naSala({acao:'chamada',dia,s}).catch(e=>alert('Sala: '+e.message))}
+const mudar=()=>run('mu',async o=>o.textContent=await ia(`Pontos fracos: ${D.fracos}. Notas: ${resumo()}. Diga como mudar meu jeito de ensinar e dê um plano para a próxima aula.`));
+
+function aj(){const f=(k,t,tp='text')=>`<label>${t}<input type="${tp}" value="${E(D[k])}" onchange="D.${k}=this.value.trim();save()"></label>`;
+ return S(f('key','Chave da API do Gemini (fica só neste aparelho)','password')+f('model','Modelo (vazio = escolha automática)')+B('Testar e ver modelos',"run('md',async o=>o.textContent='Chave funcionando.\\n'+(await modelos()).join('\\n'))")+`<div class="out" id="md"></div>`+f('prof','Seu nome de professora')+f('aluno','Nome do aluno')+f('mat','Matéria'))+
+S(`<h2>Conteúdo do curso</h2><p>Um módulo por linha, no formato "Nome: assuntos". Para mudar de matéria, troque o texto.</p><textarea style="min-height:220px" onchange="D.syl=this.value;save()">${E(D.syl)}</textarea>`)+
+S(`<h2>Backup</h2>${B('Baixar backup',"backup()")}<label>Restaurar<input type="file" accept=".json" onchange="this.files[0].text().then(t=>{Object.assign(D,JSON.parse(t));save();go(tab)})"></label>`)}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...D,key:'',senha:''})]));a.download='teacher-belly-backup.json';a.click()}
+
+async function naSala(x){if(!D.sala||!(D.senha||gtoken))throw Error('Entre na aba Sala.');const j=await(await fetch(D.sala,{method:'POST',body:JSON.stringify({...x,senha:D.senha,google:gtoken})})).json();if(j.erro)throw Error(j.erro);D.caixa=j.resp;D.tar=j.tarefas;Object.assign(D.pres,j.pres);save();return j}
+async function chama(x){const j=await(await fetch(D.sala,{method:'POST',body:JSON.stringify({...x,senha:D.senha,google:gtoken})})).json();if(j.erro)throw Error(j.erro);return j}
+const b64=f=>new Promise(ok=>{const l=new FileReader();l.onload=()=>ok(l.result.split(',')[1]);l.readAsDataURL(f)});
+const mandar=()=>run('mt',async o=>{const anexos=[];for(const f of $('ma').files){if(f.size>25e6)throw Error('Máximo de 25 MB por arquivo.');anexos.push((await chama({acao:'subir',nome:f.name,tipo:f.type||'application/octet-stream',data:await b64(f)})).arq)}
+ const t={id:Date.now(),nome:v('mn'),tipo:v('mtp'),materia:D.mat,texto:v('mx'),apoio:v('map'),prazo:v('mpz'),qs:[],anexos};await naSala({acao:'publicar',tarefa:t});if(t.tipo=='Tarefa'){D.quiz.unshift(t);save()}o.textContent='Enviado!'});
+const abrirArq=async(id,n,t)=>{try{const j=await chama({acao:'baixar',id}),a=document.createElement('a');a.href=`data:${t};base64,${j.data}`;a.download=n;a.click()}catch(e){alert(e.message)}};
+const guardar=()=>run('cp',async o=>{await chama({acao:'salvar',dados:JSON.stringify({...D,key:'',senha:''})});o.textContent='Cópia guardada no seu Google Drive.'});
+const trazer=()=>run('cp',async()=>{if(!confirm('Trocar os dados deste aparelho pela última cópia?'))return;const {key,senha,sala}=D;Object.assign(D,JSON.parse((await chama({acao:'trazer'})).dados),{key,senha,sala});save();go('Sala')});
+const publicar=()=>run('lk',async o=>{await naSala({acao:'publicar',tarefa:tbGab({...dec(pub()),qs:dec(pub()).qs.map((x,i)=>({...x,p:q.qs[i].p||1})),tipo:q.nome.split(':')[0],materia:D.mat,niv:q.qs.map(x=>x.nivel||'')})});o.textContent='Enviado! Ele já pode responder.'});
+const atualizar=()=>run('sl',async()=>{await naSala({acao:'ver'});go('Sala')});
+const dados=()=>JSON.stringify({...D,key:'',senha:''});
+const copiar=()=>chama({acao:'salvar',dados:dados()}).catch(e=>alert('A cópia no Google falhou. Entre de novo na aba Sala. '+e.message));
+async function entrou(r){gtoken=r.credential;try{let c=null;try{c=JSON.parse((await chama({acao:'trazer'})).dados)}catch(e){if(!e.message.includes('não há cópia'))throw e}
+ if(c&&(c.quando||0)>(D.quando||0)){const {key,senha,sala,cid}=D;Object.assign(D,c,{key,senha,sala,cid});localStorage.belly=JSON.stringify(D)}else if(D.quando)await copiar();
+ nuvem=true;go('Sala')}catch(e){gtoken='';alert('Não entrou: '+e.message)}}
+function botaoGoogle(){if(nuvem||!D.cid||!D.sala||!$('gb'))return;const f=()=>{google.accounts.id.initialize({client_id:D.cid,callback:entrou,auto_select:true});google.accounts.id.renderButton($('gb'),{theme:'outline',size:'large'})};
+ if(window.google?.accounts)return f();const t=document.createElement('script');t.src='https://accounts.google.com/gsi/client';t.onload=f;document.head.appendChild(t)}
+function sala(){setTimeout(botaoGoogle);const f=(k,t,tp)=>`<label>${t}<input type="${tp}" value="${E(D[k])}" onchange="D.${k}=this.value.trim();save()"></label>`;
+ return S(f('sala','Link da sala (termina em /exec)','text')+f('cid','ID do cliente Google','text')+(nuvem?'<p>Conectada com Google. A cópia é automática.</p>':'<div id="gb"></div>')+f('senha','Senha de professora (só se não usar o Google)','password')+B('Voltar a senha dele ao inicial',"confirm('Voltar?')&&naSala({acao:'resetar'}).then(()=>alert('Pronto.')).catch(e=>alert(e.message))")+B('Guardar cópia de tudo',"guardar()",'p')+B('Trazer última cópia',"trazer()")+'<div id="cp"></div>')+
+ S(`<h2>Mandar tarefa ou resumo</h2><select id="mtp">${opts(['Tarefa','Resumo de aula','Aviso'])}</select><input id="mn" placeholder="Título"><textarea id="mx" placeholder="Texto para ele (revise antes de enviar)"></textarea>${B('Usar material da aba Aula',"$('mx').value=D.doc")}<input id="map" placeholder="Frase de apoio"><label>Entregar até<input type="date" id="mpz"></label><label>Anexos<input type="file" id="ma" multiple></label>${B('Enviar',"mandar()",'p')}<div id="mt"></div>`)+S(`<h2>Mandar e-mail para ele</h2><p>Nada sai sozinho. O e-mail só vai quando você tocar em <b>Enviar e-mail</b> e confirmar. Vai do seu Gmail para o e-mail dele que está no código da sala.</p><label>Começar de um modelo (opcional)<select id="emod" onchange="preencherEmail(this.value)"><option value="">Em branco, eu escrevo</option>${emailModelos().map((m,i)=>`<option value="${i}">${E(m[0])}</option>`).join('')}</select></label><input id="eas" placeholder="Assunto"><textarea id="eco" placeholder="Texto do e-mail (você pode mudar tudo antes de enviar)"></textarea>${B('Enviar e-mail','enviarEmail()','p')}${B('Limpar',"limparEmail()")}<div id="em"></div>`)+'<div id="cx">'+recebidos()+'</div>'}
+const emailModelos=()=>{const fixos=[['Aviso: aula nova na sala','Aula nova na sala','Oi! Deixei uma aula nova na sala para você. Dá uma olhada quando puder.'],['Lembrete de tarefa','Lembrete da tarefa','Oi! Só passando para lembrar da tarefa que está na sala. Se tiver dúvida, me chama.'],['Parabéns pelo esforço','Parabéns!','Oi! Quis te dizer que você está indo muito bem. Continue assim!']];const tar=[...(D.tar||[])].reverse().slice(0,15).map(t=>['Sobre: '+(t.tipo||'Tarefa')+' · '+t.nome,(t.tipo||'Tarefa')+': '+t.nome,'Oi! Publiquei "'+t.nome+'" na sala'+(t.prazo?' para entregar até '+dataBR(t.prazo):'')+'. Dá uma olhada quando puder.']);return tar.concat(fixos)};
+const preencherEmail=i=>{const m=emailModelos()[i];if(!m)return;$('eas').value=m[1];$('eco').value=m[2]};
+const limparEmail=()=>{$('eas').value=$('eco').value='';$('emod').value='';$('em').textContent=''};
+const enviarEmail=()=>run('em',async o=>{const assunto=v('eas'),corpo=v('eco');if(!assunto||!corpo)throw Error('Escreva o assunto e o texto.');
+ if(!confirm('Enviar este e-mail para ele agora?\n\nAssunto: '+assunto+'\n\n'+corpo.slice(0,200)+(corpo.length>200?'…':''))){o.textContent='Cancelado.';return}
+ await chama({acao:'email',assunto,corpo});$('eas').value=$('eco').value='';$('emod').value='';o.textContent='E-mail enviado.'});
+const rot=r=>{const t=(D.tar||[]).find(x=>x.id===r.id);let s='';if(t&&+t.tempo>0)s+=' (chance '+(r.tent||1)+' de 2)';if(t?.qs&&r.auto){let a=0,w=0,pend=false;t.qs.forEach((x,i)=>{const p=+x.p||1;w+=p;if(r.auto[i]==null)pend=true;else a+=r.auto[i]*p});s+=' · acertos automáticos '+Math.round(100*a/w)+'%'+(pend?' (faltam as que você corrige)':'')}return s};
+const recebidos=()=>S(`<h2>O que ele enviou</h2>${B('Atualizar',"atualizar()",'p')}<div id="sl"></div>${D.caixa.map((r,i)=>`<p>${E(r.nome)}${rot(r)} ${B('Corrigir',`receber(${i})`)}${(r.arq||[]).map((x,j)=>B('Abrir '+E(x.n),`abrirArq(...Object.values(D.caixa[${i}].arq[${j}]))`)).join('')}</p>`).join('')||'<p>Nada ainda.</p>'}`)+S('<h2>Atrasadas sem entrega</h2>'+((D.tar||[]).filter(t=>t.prazo&&t.prazo<hoje()&&!D.caixa.some(r=>r.id===t.id)&&!D.notas.some(n=>n.tid===t.id)).map(t=>`<p>${E(t.nome)} ${B('Marcar não entregue',`falta(${t.id})`)}</p>`).join('')||'Nenhuma.'));
+let vendo=false;
+async function sozinho(){if(vendo||document.hidden||!$('nav')||!D.sala||!(D.senha||gtoken))return;vendo=true;
+ try{const j=await chama({acao:'ver'}),pres={...D.pres,...j.pres};if(JSON.stringify([j.resp,j.tarefas,pres])!==JSON.stringify([D.caixa,D.tar,D.pres])){D.caixa=j.resp;D.tar=j.tarefas;D.pres=pres;save();if($('cx'))$('cx').innerHTML=recebidos()}}catch(e){}finally{vendo=false}}
+setInterval(sozinho,30000);document.addEventListener('visibilitychange',sozinho);
+function receber(i){const c=enc(D.caixa[i]);go('Corrigir');$('cod').value=c;corrigir()}
+function aluno(){const z=dec(window.QZ||location.hash.slice(3)),ini=Date.now(),s={colou:0,sai:0};
+ $('nav').remove();$('sub').textContent=z.nome;
+ document.onpaste=()=>s.colou++;document.onvisibilitychange=()=>document.hidden&&s.sai++;
+ $('m').innerHTML=S(`<svg class="pato" viewBox="0 0 64 64" width="56" height="56" aria-label="patinho"><ellipse cx="34" cy="45" rx="24" ry="15" fill="#ffd43b"/><circle cx="26" cy="23" r="17" fill="#ffd43b"/><path d="M12 25q-12 3 0 9q8 1 11-4z" fill="#ff922b"/><circle cx="22" cy="19" r="3" fill="#222"/><circle cx="23" cy="18" r="1" fill="#fff"/><circle cx="31" cy="29" r="3" fill="#ffa8a8"/><path d="M33 43q10 14 20-2" fill="none" stroke="#f08c00" stroke-width="3" stroke-linecap="round"/></svg><p>Responda sozinho. O tempo, as colagens e as saídas da tela são registrados.</p><div class="out">${E(z.texto)}</div>`+z.qs.map((x,i)=>`<h3>${i+1}. ${E(x.q)}</h3>`+(x.img?`<img class="fig" src="${x.img}" alt="figura">`:'')+(x.t=='mc'?x.o.map(o=>`<label><input type="radio" name="r${i}" value="${E(o)}"> ${E(o)}</label>`).join(''):x.t=='lig'?x.e.map((e,j)=>`<label>${E(e)}<select id="l${i}_${j}"><option value="">Escolha</option>${opts(x.d)}</select></label>`).join(''):`<textarea id="d${i}"></textarea>`)).join('')+`<p>${B('Terminar',"fim()",'p')}</p><div id="f"></div>`);
+ window.fim=()=>{const a=z.qs.map((x,i)=>x.t=='mc'?document.querySelector(`[name=r${i}]:checked`)?.value||'':x.t=='lig'?x.e.map((e,j)=>v(`l${i}_${j}`)):v('d'+i));
+  const c=enc({id:z.id,a,s:{...s,seg:Math.round((Date.now()-ini)/1000)}});
+  $('f').innerHTML=`<p>Copie o código e mande para a sua teacher:</p><textarea readonly>${c}</textarea>`;navigator.clipboard?.writeText(c)}}
+onhashchange=()=>location.reload();
+window.QZ||location.hash.startsWith('#q=')?aluno():go('Início');
+
+const X=()=>({mat:[],vocab:[],duv:[],avisos:[],aula:{},...D.x});
+async function tbEnv(x){try{const j=await chama(x);D.x=j.extra;D.tar=j.tarefas;D.pres={...D.pres,...j.pres};save();go('Extras')}catch(e){alert(e.message)}}
+async function tbArq(f){if(f.size>25e6)throw Error('Máximo de 25 MB por arquivo.');return(await chama({acao:'subir',nome:f.name,tipo:f.type||'audio/webm',data:await b64(f)})).arq}
+let rec,voz;
+async function tbGravar(b){if(rec?.state=='recording')return rec.stop();try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),p=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>p.push(e.data);rec.onstop=()=>{voz=new File(p,'voz',{type:rec.mimeType});s.getTracks().forEach(t=>t.stop());b.textContent='Gravado! Gravar de novo'};rec.start();b.textContent='⏹ Parar'}catch(e){alert('Sem microfone. Envie um arquivo de áudio.')}}
+async function tbPalavra(){const en=v('ven'),pt=v('vpt');if(!en||!pt)return alert('Preencha as duas.');try{const f=voz||$('vf').files[0],audio=f?await tbArq(f):null;voz=null;await tbEnv({acao:'vocab',p:{id:Date.now(),en,pt,audio}})}catch(e){alert(e.message)}}
+async function tbMaterial(){try{const anexos=[];for(const f of $('mf').files)anexos.push(await tbArq(f));await tbEnv({acao:'material',m:{id:Date.now(),a:v('ma1')||'Geral',n:v('mn1'),t:v('mt1'),anexos}})}catch(e){alert(e.message)}}
+const tbDuv=()=>X().duv.map(d=>`<p><b>${E(d.q)}</b><br>${d.r?E(d.r):B('Responder',`tbResp(${d.id})`)}</p>`).join('')||'Nenhuma ainda.';
+function tbResp(id){const r=prompt('Sua resposta:');if(r)tbEnv({acao:'resposta',id,r})}
+const tbLista=(l,k)=>l.map(x=>`<p>${E(x.n||x.en)} ${B('Apagar',`confirm('Apagar?')&&tbEnv({acao:'apagar',lista:'${k}',id:${x.id}})`)}</p>`).join('');
+const inp=(i,t,val='',tp='text')=>`<label>${t}<input id="${i}" type="${tp}" value="${E(val)}"></label>`;
+const tbAss=()=>Object.entries(X().assin||{}).sort().reverse().map(([d,a])=>`<p>${E(d)}: ${E(a.nome)}, assinou em ${E(a.quando)}</p>`).join('');
+const tbAtiv=()=>(D.tar||[]).filter(t=>!['Resumo de aula','Aviso'].includes(t.tipo));
+function tbRepor(){if(!v('rt'))return alert('Mande uma atividade primeiro.');tbEnv({acao:'repor',id:tbAtiv()[$('rt').selectedIndex].id,dia:v('rd')})}
+T.Extras=()=>{const x=X(),a=x.aula||{};return S('<h2>Marcar à mão</h2>'+inp('md','Dia',hoje(),'date')+B('Presente',"tbEnv({acao:'chamada',dia:v('md'),s:'Presente'})",'p')+B('Falta',"tbEnv({acao:'chamada',dia:v('md'),s:'Falta'})"))+
+S('<h2>Atividade que vale presença</h2><p>O dia fica como falta até ele entregar.</p>'+inp('rd','Dia da falta',hoje(),'date')+`<label>Atividade<select id="rt">${opts(tbAtiv().map(t=>t.nome))}</select></label>`+B('Valer presença','tbRepor()','p'))+S('<h2>Lista de presença</h2><p>Abra depois da aula. O dia fica como falta até ele assinar.</p>'+inp('cd','Dia da aula',hoje(),'date')+B('Mandar para ele assinar',"tbEnv({acao:'abrirChamada',dia:v('cd')})",'p')+(x.chamada?`<p>Esperando a assinatura de ${E(x.chamada.dia)}.</p>`:'')+tbAss())+S('<h2>Próxima aula</h2>'+inp('ad','Data',a.data,'date')+inp('ah','Hora',a.hora,'time')+inp('as','Assunto',a.assunto)+inp('al','Link da chamada',a.link)+B('Salvar',"tbEnv({acao:'aula',aula:{data:v('ad'),hora:v('ah'),assunto:v('as'),link:v('al')}})",'p'))+
+S('<h2>Materiais</h2>'+inp('ma1','Assunto')+inp('mn1','Título')+inp('mt1','Texto ou link')+'<input type="file" id="mf" multiple>'+B('Enviar','tbMaterial()','p')+tbLista(x.mat,'mat'))+
+S('<h2>Palavras</h2>'+inp('ven','Em inglês')+inp('vpt','Em português')+B('Gravar minha voz','tbGravar(this)')+'<label>ou envie um áudio<input type="file" id="vf" accept="audio/*"></label>'+B('Adicionar','tbPalavra()','p')+tbLista(x.vocab,'vocab'))+
+S('<h2>Dúvidas dele</h2><div id="dv">'+tbDuv()+'</div>')};
+async function tbVer(){if(document.hidden||!D.sala||!(D.senha||gtoken))return;try{D.x=(await chama({acao:'ver'})).extra;if($('dv'))$('dv').innerHTML=tbDuv()}catch(e){}}
+setInterval(tbVer,30000);if($('nav')){go(tab);tbVer().then(()=>tab=='Extras'&&go(tab))}
+
+async function tbC(x){try{const j=await chama(x);D.x=j.extra;D.tar=j.tarefas;save();go('Curso')}catch(e){alert(e.message)}}
+function tbCurso(){tbC({acao:'curso',curso:{objetivos:v('cob'),modulos:temas().map((l,i)=>({nome:l.split(':')[0],feito:$('fm'+i).checked}))}})}
+async function tbLicao(){if(!v('lt'))return alert('Dê um título.');try{const anexos=[];for(const f of $('lf').files)anexos.push(await tbArq(f));const marc=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(e=>+e.value);await tbC({acao:'licao',l:{id:Date.now(),data:v('ld'),titulo:v('lt'),modulo:v('lm'),resumo:v('lr'),anexos,palavras:marc('lp'),tarefas:marc('la')}})}catch(e){alert(e.message)}}
+const marcas=(n,l)=>l.map(x=>`<label><input type="checkbox" name="${n}" value="${x.id}"> ${E(x.en||x.nome)}</label>`).join('')||'<p>Nada cadastrado.</p>';
+T.Curso=()=>{const x=X(),c=x.curso||{};return S('<h2>Nova aula</h2>'+inp('ld','Data',hoje(),'date')+inp('lt','Título')+`<label>Módulo<select id="lm">${opts(temas().map(l=>l.split(':')[0]))}</select></label><label>Resumo<textarea id="lr"></textarea></label><label>Materiais<input type="file" id="lf" multiple></label><h3>Palavras da aula</h3>${marcas('lp',x.vocab)}<h3>Atividades da aula</h3>${marcas('la',tbAtiv())}`+B('Publicar aula','tbLicao()','p'))+
+S('<h2>Aulas publicadas</h2>'+(x.aulas||[]).map(l=>`<p>${E(l.titulo)} ${B('Apagar',`confirm('Apagar?')&&tbC({acao:'apagar',lista:'aulas',id:${l.id}})`)}</p>`).join(''))+
+S(`<h2>Plano e trilha</h2><label>Objetivos do curso<textarea id="cob">${E(c.objetivos)}</textarea></label><h3>Módulos concluídos</h3>${temas().map((l,i)=>{const n=l.split(':')[0];return `<label><input type="checkbox" id="fm${i}" ${c.modulos?.find(m=>m.nome==n)?.feito?'checked':''}> ${E(n)}</label>`}).join('')}`+B('Salvar plano e trilha','tbCurso()','p'))};
+if($('nav'))go(tab);
+
+const tbGab=t=>({...t,v2:true,gab:q.qs.map(x=>x.t=='mc'?{t:'mc',v:x.o[x.c]}:x.t=='lig'?{t:'lig',v:x.pairs.map(p=>p[1])}:x.t=='img'&&x.r?{t:'txt',v:x.r}:null)});
+let NQ=[],NG=[];
+const TIPOS={mc:'Múltipla escolha',lig:'Ligar palavras ou expressões',img:'Ligar imagem à palavra',lac:'Completar lacunas',listen:'Listening',speak:'Speaking',txt:'Resposta escrita (você corrige)'};
+const AJUDA={mc:'Uma alternativa por linha. A primeira é a certa.',lig:'Um par por linha: dog = cachorro',img:'Envie as imagens e escreva as palavras na mesma ordem, uma por linha.',lac:'Escreva a frase com as respostas entre colchetes: I [am] a student. Na segunda linha, palavras extras separadas por vírgula (opcional).',listen:'Grave ou envie o áudio. Várias linhas: alternativas (a primeira é a certa). Uma linha: resposta escrita esperada.',speak:'Ele grava a resposta. Só o enunciado.',txt:'Só o enunciado.'};
+const mistura=l=>[...l].sort(()=>Math.random()-.5);
+async function tbAdd(){const k=$('qt').value,l=$('qc').value.split('\n').map(s=>s.trim()).filter(Boolean),x={t:k,q:v('qe'),p:+v('qp')||1,nivel:v('qn')};let g=null;try{
+if(k=='mc'){if(l.length<2)throw Error('Coloque ao menos 2 alternativas.');x.o=mistura(l);g={t:'mc',v:l[0]}}
+if(k=='lig'||k=='img'){let par;if(k=='lig')par=l.map(s=>s.split('=').map(y=>y.trim()));else{const fs=[...$('qi').files];if(fs.length!=l.length)throw Error('Uma palavra para cada imagem.');par=[];for(let i=0;i<fs.length;i++)par.push([await reduz(fs[i],220,'image/jpeg'),l[i]])}
+ if(par.length<2||par.some(p=>!p[0]||!p[1]))throw Error('Confira os pares (mínimo 2).');x.t='lig';x.e=par.map(p=>p[0]);x.d=mistura(par.map(p=>p[1]));g={t:'lig',v:par.map(p=>p[1])}}
+if(k=='lac'){const r=[...(l[0]||'').matchAll(/\[(.+?)\]/g)].map(m=>m[1]);if(!r.length)throw Error('Marque as respostas com [ ].');x.frase=l[0].replace(/\[.+?\]/g,'___');x.banco=mistura([...r,...(l[1]||'').split(',').map(s=>s.trim()).filter(Boolean)]);g={t:'lac',v:r}}
+if(k=='listen'){const f=voz||$('qa').files[0];if(!f)throw Error('Grave ou envie o áudio.');x.audio=await tbArq(f);voz=null;if(l.length>1){x.o=mistura(l);g={t:'mc',v:l[0]}}else if(l.length)g={t:'txt',v:l[0]}}
+if($('qf').files[0])x.img=await reduz($('qf').files[0],300,'image/jpeg');NQ.push(x);NG.push(g);$('qe').value=$('qc').value=$('qf').value=$('qi').value=$('qa').value='';tbNQ()}catch(e){alert(e.message)}}
+function tbPrevia(){const cel=s=>`<div class="item">${s.startsWith('data:image')?`<img src="${E(s)}">`:E(s)}</div>`;
+$('pv').innerHTML=`<h3>Prévia: ${E(v('pn')||'sem título')}</h3>`+(NQ.map((x,i)=>`<hr><p><b>${i+1}. ${E(x.q)}</b></p>${x.img?`<img class="fig" src="${E(x.img)}" alt="figura">`:''}`+(x.t=='lig'?`<div class="liga"><div>${x.e.map(cel).join('')}</div><div>${x.d.map(cel).join('')}</div></div>`:x.t=='lac'?`<p>${E(x.frase)}</p>${x.banco.map(w=>`<button>${E(w)}</button>`).join('')}`:x.t=='speak'?'<button>Gravar resposta</button>':(x.t=='listen'?`<button onclick="tbOuvir(NQ[${i}].audio)">Ouvir áudio</button>`:'')+(x.o?x.o.map(o=>`<label><input type="radio" name="pv${i}"> ${E(o)}</label>`).join(''):'<textarea></textarea>'))).join('')||'<p>Adicione uma questão primeiro.</p>')}
+const tbNQ=()=>$('nq').innerHTML=NQ.map((x,i)=>`<p>${i+1}. ${E(x.q)} (${x.p} pt, ${NOMEN[x.nivel]||'média'}) ${B('Tirar',`NQ.splice(${i},1);NG.splice(${i},1);tbNQ()`)}</p>`).join('');
+async function tbPub(){if(!NQ.length||!v('pn'))return alert('Dê um título e adicione questões.');try{const t={id:Date.now(),v2:true,nome:v('pn'),tipo:v('pt'),materia:D.mat,prazo:v('pz'),tempo:v('pm'),qs:NQ.map(({nivel,...x})=>x),niv:NQ.map(x=>x.nivel),gab:NG,texto:''};await naSala({acao:'publicar',tarefa:t});NQ=[];NG=[];alert('Enviado!');go('Provas')}catch(e){alert(e.message)}}
+const tbNota=id=>(X().notas||[]).find(n=>n.tid===id);
+async function tbOuvir(a){try{const j=await chama({acao:'baixar',id:a.id});await new Audio(URL.createObjectURL(new Blob([Uint8Array.from(atob(j.data),c=>c.charCodeAt(0))],{type:a.t}))).play()}catch(e){alert(e.message)}}
+const dataBR=d=>String(d||'').split('-').reverse().join('/');
+function tbCalc(t,r,k){let tot=0,max=0,vazio=0;const itens=t.qs.map((x,i)=>{const m=+x.p||1,au=r.auto?.[i],c=$(`c${t.id}_${k}_${i}`);let pts;if(c&&c.value!=='')pts=Math.min(m,Math.max(0,+c.value||0));else{pts=au==null?0:au*m;if(au==null)vazio++}tot+=pts;max+=m;const a=r.a[i];return{q:x.q,resp:Array.isArray(a)?a.join(', '):a?.n||a||'',pts:Math.round(pts*100)/100,max:m,com:v(`m${t.id}_${k}_${i}`),arq:a?.id?[a]:[]}});return{itens,tot,max,vazio}}
+async function tbLancar(id,k){try{const t=D.tar.find(t=>t.id===id),rs=D.caixa.filter(r=>r.id===id);
+ const cand=(k=='melhor'?rs:rs.filter(r=>(r.tent||1)===k)).map(r=>({r,k:r.tent||1,...tbCalc(t,r,r.tent||1)}));if(!cand.length)return;
+ let melhor=null;cand.forEach(c=>{if(!melhor||c.tot/c.max>melhor.tot/melhor.max)melhor=c});
+ if(melhor.vazio&&!confirm('Há questões suas sem pontos. Contar como 0?'))return;
+ if(+t.tempo>0&&rs.length<2&&!confirm('A 2ª chance ainda não foi feita. Se devolver agora, ele não poderá usá-la. Continuar?'))return;
+ let n=Math.round(100*melhor.tot/melhor.max);const mu=$('mu'+id);if(t.prazo&&melhor.r.d>t.prazo&&mu)n=Math.round(n*(1-Math.min(100,+mu.value||0)/100));
+ await publicarNota({tid:id,nome:t.nome,tp:t.tipo,m:t.materia,assunto:t.assunto||t.nome,d:hoje(),n,nota:n,itens:melhor.itens,recado:v('rc'+id),tent:melhor.k});await tbVer();go('Provas')}catch(e){alert(e.message)}}
+function tbItens(t,r,k){return t.qs.map((x,i)=>{const a=r.a[i],au=r.auto?.[i],max=+x.p||1,man=au==null,pre=man?'':Math.round(au*max*100)/100,nv=t.niv?.[i],
+ resp=a?.id?`<button onclick='tbOuvir(${E(JSON.stringify(a))})'>Ouvir gravação</button>`:E(Array.isArray(a)?a.join(', '):a||'');
+ return `<p><b>${i+1}. ${E(x.q)}</b>${nv&&NOMEN[nv]?` <small>(${NOMEN[nv]})</small>`:''}<br>Ele: ${resp}<br><small>${man?'Você corrige':au>=1?'✔ certa':au<=0?'✘ errada':'◐ em parte'}</small></p>${inp(`c${t.id}_${k}_${i}`,`Pontos (de ${max})`,pre,'number')}${inp(`m${t.id}_${k}_${i}`,'Comentário para ele (opcional)')}`}).join('')}
+const tbLista2=()=>tbAtiv().filter(t=>t.qs?.length).map(t=>{const n=tbNota(t.id),rs=D.caixa.filter(r=>r.id===t.id).sort((a,b)=>(a.tent||1)-(b.tent||1)),timed=+t.tempo>0,tarde=t.prazo&&rs.some(r=>r.d>t.prazo),
+ st=n&&!n.auto?'Devolvida':n?'Nota automática pronta':rs.length?'Entregue, falta você corrigir':'Pendente';
+ return S(`<h3>${n?`<span class="selo">${n.nota??n.n}</span> `:''}${E(t.nome)}</h3><small>${st}${timed?` · chances usadas: ${rs.length} de 2`:''}${n?.tent&&timed?` · a nota veio da chance ${n.tent}`:''}</small>`+
+ rs.map(r=>{const k=r.tent||1;return `<details ${n&&!n.auto?'':'open'}><summary><b>${timed||rs.length>1?'Chance '+k:'Entrega'}</b> · ${dataBR(r.d)}${t.prazo&&r.d>t.prazo?' · fora do prazo':''}${r.s?` · ${r.s.seg}s, colou ${r.s.colou}, saiu ${r.s.sai}`:''}</summary>${tbItens(t,r,k)}${B(`Devolver com a chance ${k}`,`tbLancar(${t.id},${k})`,'p')}</details>`}).join('')+
+ (rs.length>1?B('Devolver a maior das duas',`tbLancar(${t.id},'melhor')`,'p'):'')+
+ (rs.length?inp('rc'+t.id,'Recado geral')+(tarde?inp('mu'+t.id,'Entregue fora do prazo. Descontar (%)',t.multa||0,'number'):''):''))}).join('');
+T.Provas=()=>S(`<h2>Criar prova, quiz ou atividade</h2>${inp('pn','Título')}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova'])}</select></label>${inp('pz','Entregar até','','date')}${inp('pm','Tempo em minutos (opcional)','','number')}<h3>Nova questão</h3><label>Tipo<select id="qt" onchange="$('aj').textContent=AJUDA[this.value]">${Object.entries(TIPOS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><p id="aj">${AJUDA.mc}</p>${inp('qe','Enunciado')}<textarea id="qc"></textarea><label>Figura na questão (opcional)<input type="file" id="qf" accept="image/*"></label><label>Imagens<input type="file" id="qi" accept="image/*" multiple></label>${B('Gravar áudio','tbGravar(this)')}<label>ou arquivo de áudio<input type="file" id="qa" accept="audio/*"></label>${inp('qp','Pontos','1','number')}<label>Dificuldade<select id="qn">${NIV.map(([k,n])=>`<option value="${k}" ${k=='media'?'selected':''}>${n}</option>`).join('')}</select></label>${B('Adicionar questão','tbAdd()')}<div id="nq"></div>${B('Ver prévia','tbPrevia()')}${B('Enviar para ele','tbPub()','p')}<div id="pv"></div><p>O peso de cada tipo é ajustado no Boletim.</p>`)+'<h2>Notas das atividades</h2>'+tbLista2();
+const verBase=tbVer;
+tbVer=async function(){await verBase();let mud=false;(X().notas||[]).filter(n=>n.auto).forEach(n=>{const i=D.notas.findIndex(x=>x.tid===n.tid);if(i<0){D.notas.push(n);mud=true}else if((D.notas[i].auto||D.notas[i].falt)&&JSON.stringify(D.notas[i])!==JSON.stringify(n)){D.notas[i]=n;mud=true}});if(mud)save()};
+
+const agoraBR=()=>{const n=new Date();return n.toLocaleDateString('pt-BR')+' '+n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const avisoModelos=()=>[...tbAtiv().slice(-15).reverse().map(t=>['Devolutiva: '+t.nome,'Devolutiva: '+t.nome,'Fiz a devolutiva da tarefa "'+t.nome+'". Dá uma olhada na aba Notas e refaz o que precisar.']),['Refazer a tarefa','Refazer a tarefa','Fiz a devolutiva da tarefa ___. Por favor, refaz e entrega de novo.'],['Aula remarcada','Aula remarcada','Nossa aula de ___ foi remarcada para ___.'],['Lembrete de prazo','Lembrete de prazo','Lembrete: a tarefa ___ vence em ___.'],['Material novo','Material novo','Coloquei um material novo na aba Materiais. Dá uma olhada!']];
+const preencherAviso=i=>{const m=avisoModelos()[i];if(!m)return;$('avt').value=m[1];$('avx').value=m[2]};
+async function postarAviso(){const x=v('avx');if(!x)return alert('Escreva o aviso.');const a={id:Date.now(),t:v('avt'),x,d:agoraBR()};try{const j=await chama({acao:'aviso',a});if(!(j.extra?.avisos||[]).some(r=>r.id===a.id))return alert('O aviso não foi guardado. Falta publicar a nova versão do código da sala (Implantar > Gerenciar implantações > Nova versão).');D.x=j.extra;save();go('Avisos')}catch(e){alert(e.message)}}
+async function apagarAviso(id){if(!confirm('Apagar este aviso?'))return;try{const j=await chama({acao:'apagar',lista:'avisos',id});D.x=j.extra;save();go('Avisos')}catch(e){alert(e.message)}}
+HELP.Avisos='Escreva um recado para ele. Aparece na aba Avisos da página dele. Não manda e-mail.';
+T.Avisos=()=>{const x=X();return S(`<h2>Postar aviso para ele</h2><p>Só aparece na página dele, na aba Avisos. Não manda e-mail.</p><label>Frase pronta (opcional)<select onchange="preencherAviso(this.value)"><option value="">Em branco, eu escrevo</option>${avisoModelos().map((m,i)=>`<option value="${i}">${E(m[0])}</option>`).join('')}</select></label><input id="avt" placeholder="Título (opcional)"><textarea id="avx" placeholder="Ex.: Fiz a devolutiva da tarefa tal. Refaz, por favor."></textarea>${B('Postar aviso','postarAviso()','p')}`)+S('<h2>Avisos postados</h2>'+(x.avisos.map(a=>`<p><b>${E(a.t||'Aviso')}</b> <small>${E(a.d)}</small><br>${E(a.x)}<br>${B('Apagar',`apagarAviso(${a.id})`)}</p>`).join('')||'Nenhum ainda.'))};
+if($('nav')){go(tab);tbVer()}
+</script></body></html>
