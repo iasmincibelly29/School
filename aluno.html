@@ -422,4 +422,88 @@ window.dicaJogo=()=>{};
 
 
 </script>
+<script>
+/* ===== BLINDAGEM: quiz sem volta, relógio no servidor, sem gabarito antes da teacher ===== */
+(()=>{
+const SEM_VOLTA_MSG='Você não respondeu esta questão. Confirmar assim mesmo? Depois não dá para voltar.';
+let entregando=false,abrindo=false;
+const emProva=()=>!entregando&&!!z&&!!z.qs&&!z.jogo;
+
+/* A) o rascunho continua valendo: sair ou recarregar não perde as respostas */
+
+/* B) nota automática só aparece depois que a teacher devolve a nota,
+      EXCETO quiz em que todas as questões têm resposta definida (aí a nota automática já é a final) */
+const definido=t=>{if(!t||t.tipo!='Quiz'||!Array.isArray(t.qs)||!t.qs.length)return false;if(Array.isArray(t.gab)&&t.gab.length==t.qs.length)return t.gab.every(g=>g);return t.qs.every(x=>x&&(x.t=='lig'||x.t=='lac'||Array.isArray(x.o)))};
+const visivel=n=>!n.auto||(n.nota!=null&&definido(D.tarefas.find(t=>t.id==n.tid)));
+const irAntes=ir;
+ir=function(a){
+ const todas=D&&Array.isArray(D.notas)?D.notas:null;
+ if(todas)D.notas=todas.filter(visivel);
+ try{return irAntes(a)}finally{if(todas)D.notas=todas}
+};
+
+/* C) entrega: uma por vez, sem clique duplo */
+const enviarAntes2=enviar;
+enviar=async function(){if(entregando)return;entregando=true;try{await enviarAntes2()}finally{entregando=false}};
+
+/* D) travar cada questão depois de confirmada */
+const travaPasso=p=>{if(!p||p.dataset.travado)return;p.dataset.travado='1';p.inert=true;p.style.pointerEvents='none';p.style.opacity='.7';p.querySelectorAll('input,textarea,select,button').forEach(e=>e.disabled=true)};
+const escondeBotao=b=>{if(!b)return;b.onclick=null;b.disabled=true;b.style.setProperty('display','none','important')};
+const vazioDom=p=>{const rs=[...p.querySelectorAll('input[type=radio]')];if(rs.length)return!rs.some(r=>r.checked);const sl=[...p.querySelectorAll('select')];if(sl.length)return sl.every(s=>!s.value);const ta=[...p.querySelectorAll('textarea,input[type=text]')];if(ta.length)return!ta.some(t=>t.value.trim());return false};
+const vazioV2=j=>{const r=R[j],x=z.qs[j];if(x.t=='speak')return!(r&&r.id);if(Array.isArray(r))return r.every(v=>!v);return!r};
+
+function travar(t){
+ if(t.tipo!='Quiz')return;                       /* prova e atividade: Anterior/Continuar/Entregar como sempre */
+ if(t.v2){
+  const va=$('va'),vp=$('vp'),b=$('b');if(!va||!vp||!b)return;
+  const ps=[...document.querySelectorAll('.passo')];
+  escondeBotao(va);
+  if(t.modo=='Folha inteira'){b.textContent='Confirmar e entregar ✔';b.onclick=()=>{if(confirm('Depois de entregar não dá para mudar nada. Entregar agora?')){ps.forEach(travaPasso);enviar()}};return}
+  const cur=()=>{const k=ps.findIndex(p=>!p.hidden);return k<0?0:k},vpOrig=vp.onclick;
+  vp.textContent='Confirmar ✔';
+  vp.onclick=()=>{const k=cur();if(vazioV2(k)&&!confirm(SEM_VOLTA_MSG))return;travaPasso(ps[k]);vpOrig()};
+  b.textContent='Confirmar e entregar ✔';
+  b.onclick=()=>{const k=cur();if(vazioV2(k)&&!confirm(SEM_VOLTA_MSG))return;travaPasso(ps[k]);enviar()};
+  ps.slice(0,cur()).forEach(travaPasso);
+  return}
+ /* modelo antigo (v1) */
+ const sec=document.querySelector('#m section');if(!sec)return;
+ const ps=[...sec.children].filter(e=>e.classList.contains('passo')),bts=[...sec.children].filter(e=>e.tagName=='BUTTON');
+ const vt=bts.find(x=>x.textContent=='Anterior'),cont=bts.find(x=>x.textContent=='Continuar');
+ if(!vt||!cont||ps.length<3)return;           /* sem questões: fica como estava */
+ const ult=ps.length-1,tx=$('tx'),f=$('f');
+ if(tx&&f){const ex=document.createElement('div');ex.innerHTML='<h3>Anexos (opcional)</h3><p class="t">Se precisar mandar foto ou arquivo, anexe agora, antes de começar. Depois não dá para voltar.</p>';ex.append(tx,f.closest('label')||f);ps[0].append(ex)}
+ const h3=ps[ult].querySelector('h3');if(h3)h3.textContent='Entrega';
+ escondeBotao(vt);
+ const o=cont.onclick,cur=()=>{const k=ps.findIndex(p=>!p.hidden);return k<0?0:k};
+ const rotulo=()=>{const k=cur();cont.textContent=k==0?'Começar':k==ult-1?'Confirmar e entregar ✔':'Confirmar ✔'};
+ cont.onclick=()=>{const k=cur();
+  if(k>0&&k<ult){if(vazioDom(ps[k])&&!confirm(SEM_VOLTA_MSG))return;travaPasso(ps[k])}
+  o();rotulo();
+  if(k==ult-1)setTimeout(enviar,0)};
+ rotulo();ps.slice(1,cur()).forEach(travaPasso)}
+
+/* E) cronômetro ancorado no relógio do servidor (limpar dados do navegador não zera o tempo) */
+const abrirAntes2=abrir;
+abrir=async function(i){
+ if(abrindo)return;abrindo=true;
+ try{
+  const t=D.tarefas[i];
+  if(t&&!info(t)&&t.tipo!='Jogo'&&+t.tempo>0){
+   if(tentou(t)>=2)return alert('Você já usou as duas chances desta atividade.');
+   const k=chv(t);
+   if(!localStorage[k]&&!confirm('Chance '+(tentou(t)+1)+' de 2. Você terá '+(+t.tempo)+' minutos. O tempo não para. Começar?'))return;
+   try{const r=await api({acao:'iniciar',id:t.id});if(r&&+r.ini&&+r.agora)localStorage[k]=String(Date.now()-(+r.agora-+r.ini))}
+   catch(e){if(/login|senha/i.test(e.message))return alert(e.message)}
+   if(!localStorage[k])localStorage[k]=String(Date.now())}
+  abrirAntes2(i);
+  if(z&&z===D.tarefas[i]&&z.qs&&!z.jogo)travar(z)
+ }finally{abrindo=false}};
+
+/* F) colar bloqueado nas respostas (o contador de colagens continua valendo) */
+const campo=e=>e.target&&e.target.closest&&e.target.closest('#m')&&e.target.matches('textarea,input:not([type=file]):not([type=radio]):not([type=checkbox])');
+document.addEventListener('paste',e=>{if(emProva()&&campo(e)){e.preventDefault();toast('Colar está bloqueado nesta atividade.')}},true);
+document.addEventListener('drop',e=>{if(emProva()&&campo(e))e.preventDefault()},true);
+})();
+</script>
 </body></html>
