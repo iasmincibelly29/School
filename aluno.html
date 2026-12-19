@@ -46,24 +46,24 @@ function trocar(){z=null;$('m').innerHTML=`<section><h2>Trocar senha</h2><input 
 async function salvarSenha(){const n=$('s1').value;if(n!==$('s2').value)return $('ms').textContent='As senhas não são iguais.';try{await api({acao:'trocar',nova:n});C.senha=n;localStorage.sala=JSON.stringify(C);$('ms').textContent='Senha trocada!'}catch(e){$('ms').textContent=e.message}}
 function sair(){delete C.senha;localStorage.sala=JSON.stringify(C);entrar()}
 const L=s=>E(s).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
-const anexos=l=>(l||[]).map((a,i)=>`<button onclick="abrirArq('${E(a.id)}','material','${E(a.t)}')" data-t="${E(a.t)}">📎 Material de apoio ${i+1}</button>`).join('');
+const anexos=(l,r='Material de apoio')=>(l||[]).map((a,i)=>`<button onclick="abrirArq('${E(a.id)}','material','${E(a.t)}')" data-t="${E(a.t)}">📎 ${r} ${i+1}</button>`).join('');
 const abrirArq=async(id,n,t)=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:999;background:#222;display:flex;flex-direction:column';
  o.innerHTML='<div style="display:flex;gap:8px;padding:8px;background:#111"><button>Fechar</button></div><div style="flex:1;overflow:auto;text-align:center;color:#fff;padding:8px">Abrindo material…</div>';
  document.body.append(o);const fechar=o.querySelector('button'),area=o.lastChild;let url;fechar.onclick=()=>{o.remove();if(url)URL.revokeObjectURL(url)};
  try{const j=await api({acao:'baixar',id}),bytes=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));if(!o.isConnected)return;
   const pdf=t=='application/pdf',tipo=pdf?'application/pdf':t;url=URL.createObjectURL(new Blob([bytes],{type:tipo}));
   const midia=/^(image|audio|video)\//.exec(tipo);
-  if(midia){const el=document.createElement(midia[1]=='image'?'img':midia[1]);el.src=url;el.controls=true;el.style.maxWidth='100%';area.replaceChildren(el)}
+  if(midia){if(midia[1]=='image'){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.style.cssText='max-width:100%;-webkit-touch-callout:none;user-select:none';c.oncontextmenu=e=>e.preventDefault();area.replaceChildren(c);URL.revokeObjectURL(url);url=null};im.onerror=()=>{area.textContent='Não deu para abrir a imagem.'};im.src=url}else{const el=document.createElement(midia[1]);el.src=url;el.controls=true;el.controlsList='nodownload noplaybackrate';el.disablePictureInPicture=true;el.oncontextmenu=e=>e.preventDefault();el.style.maxWidth='100%';area.replaceChildren(el)}}
   else if(pdf){await leitorPdf();const d=await pdfjsLib.getDocument({data:bytes,isEvalSupported:false}).promise;area.textContent='';
    for(let i=1;i<=d.numPages&&o.isConnected;i++){const pg=await d.getPage(i),vp=pg.getViewport({scale:Math.min(2000,area.clientWidth*2)/pg.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='width:100%;max-width:900px;display:block;margin:0 auto 8px;background:#fff';area.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
   else area.textContent='Este formato não tem visualização disponível nesta página.'}catch(e){area.textContent='Não deu para abrir: '+e.message}};
 const leitorPdf=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script'),base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';sc.src=base+'pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok()};sc.onerror=()=>{sc.remove();no(Error('sem conexão com o leitor de PDF'))};document.head.append(sc)});
 const veredito=x=>{const p=+x.pts||0,m=+x.max||1;return p>=m?'<span class="sv ok">✔ Certa</span>':p<=0?'<span class="sv no">✘ Errada</span>':'<span class="sv meio">◐ Em parte</span>'};
-const detalhe=n=>n.auto?`<p class="t">${L(n.recado)}</p>`+(n.itens||[]).map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b> ${veredito(x)}<p class="t">Sua resposta: ${E(x.resp)}</p>`).join(''):`<p class="t">${L(n.recado)}</p>${anexos(n.anexos)}`+(n.itens||[]).map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b><p class="t">Sua resposta: ${E(x.resp)}\n${E(x.pts)} de ${E(x.max)} pontos\n${L(x.com)}</p>${anexos(x.arq)}`).join('');
+const detalhe=n=>n.auto?`<p class="t">${L(n.recado)}</p>`+(n.itens||[]).map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b> ${veredito(x)}<p class="t">Sua resposta: ${E(x.resp)}</p>`).join(''):`<p class="t">${L(n.recado)}</p>${anexos(n.anexos,'Foto corrigida')}`+(n.itens||[]).map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b><p class="t">Sua resposta: ${E(x.resp)}\n${E(x.pts)} de ${E(x.max)} pontos\n${L(x.com)}</p>${anexos(x.arq)}`).join('');
 const nota=n=>`<p><b>${E(n.nome)}</b> (${E(n.tp)}): <b>${E(n.nota)}</b>/100</p>${detalhe(n)}`;
 let relogio;
-function situacao(){const c={corte:70,pesos:{},...D.perfil},p=Object.values(D.pres),f=p.length?Math.round(100*p.filter(x=>x=='Falta').length/p.length):0;let s=0,w=0;D.notas.forEach(x=>{const k=c.pesos[x.tp]??1;s+=x.nota*k;w+=k});const m=w?Math.round(s/w):null;return `<section><h2>${m==null?'Sem notas ainda':m>=c.corte&&f<25?'Aprovado':'Reprovado até agora'}</h2><p>Média ${m??'-'} (mínimo ${c.corte}). Faltas ${f}% (precisa ser menos de 25%).</p></section>`}
-function assuntos(){const c={corte:70,pesos:{},...D.perfil},g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).push(x));return '<section><h2>Por assunto</h2>'+Object.entries(g).map(([k,l])=>{let s=0,w=0;l.forEach(x=>{const p=c.pesos[x.tp]??1;s+=x.nota*p;w+=p});const m=Math.round(s/(w||1));return `<p>${E(k)}: <b>${m}</b>, ${m>=c.corte?'aprovado':'repetir'}</p>`}).join('')+'</section>'}
+function situacao(){const c={corte:70,pesos:{},...D.perfil},p=Object.values(D.pres),f=p.length?Math.round(100*p.filter(x=>x=='Falta').length/p.length):0;let s=0,w=0;D.notas.forEach(x=>{const k=c.pesos[x.tp]??1;s+=x.nota*k;w+=k});const m=w?Math.round(100*s/w)/100:null;return `<section><h2>${m==null?'Sem notas ainda':m>=c.corte&&f<25?'Aprovado':'Reprovado até agora'}</h2><p>Média ${m??'-'} (mínimo ${c.corte}). Faltas ${f}% (precisa ser menos de 25%).</p></section>`}
+function assuntos(){const c={corte:70,pesos:{},...D.perfil},g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).push(x));return '<section><h2>Por assunto</h2>'+Object.entries(g).map(([k,l])=>{let s=0,w=0;l.forEach(x=>{const p=c.pesos[x.tp]??1;s+=x.nota*p;w+=p});const m=Math.round(100*s/(w||1))/100;return `<p>${E(k)}: <b>${m}</b>, ${m>=c.corte?'aprovado':'repetir'}</p>`}).join('')+'</section>'}
 const info=t=>['Resumo de aula','Aviso','Agenda','Flashcards'].includes(t.tipo);
 function ir(a){aba=a;z=null;$('n').innerHTML=['Mural','Atividades','Notas','Presença'].map(x=>`<button onclick="ir('${x}')">${x==a?'<b>'+x+'</b>':x}</button>`).join('')+'<button onclick="carregar()">Atualizar</button><button onclick="trocar()">Senha</button><button onclick="sair()">Sair</button>';
 let h='';
@@ -127,7 +127,7 @@ const mostra=()=>{passos.forEach((p,j)=>p.hidden=j!=k);vt.hidden=!k;cont.hidden=
 vt.onclick=()=>{k--;mostra()};cont.onclick=()=>{k++;mostra()};mostra()};
 
 const br=d=>String(d||'').split('-').reverse().join('/');
-function resumo(){const c={corte:70,pesos:{},...D.perfil},p=Object.values(D.pres);let s=0,w=0;D.notas.forEach(n=>{const k=c.pesos[n.tp]??1;s+=n.nota*k;w+=k});return{corte:c.corte,media:w?Math.round(s/w):null,freq:p.length?Math.round(100*p.filter(v=>v!='Falta').length/p.length):100}}
+function resumo(){const c={corte:70,pesos:{},...D.perfil},p=Object.values(D.pres);let s=0,w=0;D.notas.forEach(n=>{const k=c.pesos[n.tp]??1;s+=n.nota*k;w+=k});return{corte:c.corte,media:w?Math.round(100*s/w)/100:null,freq:p.length?Math.round(100*p.filter(v=>v!='Falta').length/p.length):100}}
 const cartao=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
 function certificado(i){const m=X().curso.modulos[i],nome=prompt('Seu nome completo para o certificado:');if(!nome)return;document.body.insertAdjacentHTML('beforeend',`<div id="cert"><div><p>Fluent English</p><h1>Certificado de conclusão</h1><p>Certificamos que</p><h2>${E(nome)}</h2><p>concluiu o módulo <b>${E(m.nome)}</b></p><p>${new Date().toLocaleDateString('pt-BR')}</p></div></div>`);onafterprint=()=>$('cert')?.remove();print()}
 const irCurso=ir;
@@ -337,7 +337,7 @@ async function entregaJogo(){const t=G.d,r=t.cards.map(c=>G.res.get(c)||'✘ nã
 </script>
 <script>
 const midia=(x,j)=>x.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${E(x.yt.id)}?start=${+x.yt.ini||0}${+x.yt.fim?'&end='+(+x.yt.fim):''}&cc_load_policy=0&rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="encrypted-media;fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:x.media?`<div><button onclick="tocar(${j},this)">▶ Carregar ${x.media.t.startsWith('video')?'vídeo':'áudio'}</button></div>`:'';
-async function tocar(j,b){b.disabled=true;b.textContent='Carregando…';try{const m=z.qs[j].media,el=document.createElement(m.t.startsWith('video')?'video':'audio');el.src=blob(await api({acao:'baixar',id:m.id}),m.t);el.controls=true;el.playsInline=true;el.style.width='100%';b.replaceWith(el)}catch(e){b.disabled=false;b.textContent='Tentar de novo'}}
+async function tocar(j,b){b.disabled=true;b.textContent='Carregando…';try{const m=z.qs[j].media,el=document.createElement(m.t.startsWith('video')?'video':'audio');el.src=blob(await api({acao:'baixar',id:m.id}),m.t);el.controls=true;el.controlsList='nodownload noplaybackrate';el.disablePictureInPicture=true;el.oncontextmenu=e=>e.preventDefault();el.playsInline=true;el.style.width='100%';b.replaceWith(el)}catch(e){b.disabled=false;b.textContent='Tentar de novo'}}
 const abrirSemConsulta=abrir;
 abrir=function(i){abrirSemConsulta(i);const t=D.tarefas[i];if(z!==t||!t.consulta)return;const x=X();
  document.querySelector('#m section').insertAdjacentHTML('afterbegin',`<details><summary><b>📚 Consultar materiais</b></summary>${x.mat.map(m=>`<h3>${E(m.n)}</h3><p class="t">${L(m.t)}</p>${anexos(m.anexos)}`).join('')}${(x.aulas||[]).map(l=>`<h3>${E(l.titulo)}</h3><p class="t">${L(l.resumo)}</p>${anexos(l.anexos)}`).join('')}</details>`)};
@@ -347,11 +347,6 @@ ir=function(a){const todas=D.notas,diag=new Set(D.tarefas.filter(t=>t.tipo=='Dia
  if(a!='Atividades')D.notas=todas.filter(n=>n.tp!='Diagnóstico');
  try{irComDiag(a)}finally{D.notas=todas}
  if(a=='Atividades')document.querySelectorAll('#m section').forEach(sec=>{const h=sec.querySelector('h3'),t=D.tarefas.find(t=>diag.has(t.id)&&h?.textContent.endsWith(t.nome));if(!t)return;sec.querySelector('.selo')?.remove();sec.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('Devolvida com nota'))p.textContent='Respondida ✓ (diagnóstico, sem nota)'})})};
-</script>
-<script>
-const baixarArquivo=baixar;
-baixar=async function(id,b){const tipo=b.dataset.t||'';if(!/^(audio|video)\//.test(tipo))return baixarArquivo(id,b);
- b.disabled=true;try{const el=document.createElement(tipo.startsWith('video')?'video':'audio');el.src=blob(await api({acao:'baixar',id}),tipo);el.controls=true;el.playsInline=true;el.style.width='100%';b.replaceWith(el)}catch(e){b.disabled=false;alert(e.message)}};
 </script>
 <script>
 /* ===== PATCH FOFO: jogos mais bonitos + caça-palavras novo + V ou F + forca ===== */
@@ -529,5 +524,54 @@ const campo=e=>e.target&&e.target.closest&&e.target.closest('#m')&&e.target.matc
 document.addEventListener('paste',e=>{if(emProva()&&campo(e)){e.preventDefault();toast('Colar está bloqueado nesta atividade.')}},true);
 document.addEventListener('drop',e=>{if(emProva()&&campo(e))e.preventDefault()},true);
 })();
+</script>
+<script>
+/* ===== QUADRO (canvas compartilhado) ===== */
+const QDW=1000,QDH=700;
+function qdTraco(g,s){
+ g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=s.c||'#111';
+ if(s.t==='t'){g.font=(s.s||28)+'px sans-serif';g.textBaseline='top';g.fillText(String(s.q||''),s.x,s.y)}
+ else{const p=s.p||[];g.lineWidth=s.w||3;if(p.length<4){g.beginPath();g.arc(p[0],p[1],(s.w||3)/2,0,7);g.fill()}else{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}}
+ g.restore()}
+function quadroIniciar(box,eu,api,aoMudar){
+ const COR=['#111111','#e11d1d','#1d4ed8','#15803d','#f59e0b'],bs='min-height:0;height:36px;padding:0 10px;margin:0';
+ box.innerHTML=`<div id="qd-b" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">${COR.map(c=>`<button data-cor="${c}" style="${bs};width:36px;padding:0;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 0 0 1px #888"></button>`).join('')}<button data-f="p" style="${bs}">✏️ Caneta</button><button data-f="b" style="${bs}">🧽 Borracha</button><button data-f="t" style="${bs}">🔤 Texto</button><select id="qd-w" style="height:36px"><option value="2">Fino</option><option value="4" selected>Médio</option><option value="9">Grosso</option></select><button data-a="d" style="${bs}">↩ Desfazer</button><button data-a="l" style="${bs}">🗑 Limpar</button><button data-a="s" style="${bs}">💾 Salvar</button></div><canvas id="qd-c" width="2000" height="1400" style="width:100%;aspect-ratio:10/7;background:#fff;border:2px solid #bbb;border-radius:10px;touch-action:none;display:block;-webkit-user-select:none;user-select:none"></canvas><small id="qd-st"></small>`;
+ const c=box.querySelector('#qd-c'),g=c.getContext('2d'),st=box.querySelector('#qd-st'),Q={n:0,rev:0,pend:0,q:0,cor:COR[0],w:4,f:'p',d:null,fila:Promise.resolve()};
+ g.scale(2,2);
+ const limpa=()=>{g.save();g.setTransform(2,0,0,2,0,0);g.fillStyle='#fff';g.fillRect(0,0,QDW,QDH);g.restore()};limpa();
+ const aplicar=j=>{if(j.full||j.rev!==Q.rev){Q.rev=j.rev;Q.n=0;Q.pend=0;limpa()}for(const s of j.tr||[]){if(s.por===eu&&Q.pend>0)Q.pend--;else qdTraco(g,s);Q.n++}st.textContent=''};
+ const mandar=x=>{Q.q++;Q.fila=Q.fila.then(()=>api({...x,rev:Q.rev,desde:Q.n})).then(aplicar).catch(e=>{st.textContent=e.message;return api({acao:'quadroVer',rev:-1,desde:0}).then(aplicar).catch(()=>{})}).finally(()=>Q.q--)};
+ const marca=()=>{box.querySelectorAll('[data-cor]').forEach(b=>b.style.boxShadow=b.dataset.cor===Q.cor?'0 0 0 3px #000':'0 0 0 1px #888');box.querySelectorAll('[data-f]').forEach(b=>b.style.outline=b.dataset.f===Q.f?'3px solid #000':'none')};marca();
+ box.querySelector('#qd-b').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cor){Q.cor=b.dataset.cor;if(Q.f==='b')Q.f='p'}
+  else if(b.dataset.f)Q.f=b.dataset.f;
+  else if(b.dataset.a==='d')mandar({acao:'quadroDesfazer'});
+  else if(b.dataset.a==='l'){if(confirm('Limpar o quadro para os dois?'))mandar({acao:'quadroLimpar'})}
+  else if(b.dataset.a==='s'){const nome=prompt('Nome do quadro:','Quadro '+new Date().toLocaleDateString('pt-BR'));if(nome===null)return;try{st.textContent='Salvando…';const j=await api({acao:'quadroSalvar',nome,img:c.toDataURL('image/png')});st.textContent='Quadro salvo.';aoMudar(j.quadros)}catch(er){st.textContent=er.message}}
+  marca()};
+ box.querySelector('#qd-w').onchange=e=>Q.w=+e.target.value;
+ const pos=e=>{const r=c.getBoundingClientRect();return[Math.round((e.clientX-r.left)*QDW/r.width),Math.round((e.clientY-r.top)*QDH/r.height)]};
+ c.onpointerdown=e=>{e.preventDefault();const[x,y]=pos(e);
+  if(Q.f==='t'){const q=prompt('Escreva:');if(q){const s={t:'t',c:Q.cor,s:12+Q.w*5,x,y,q:q.slice(0,200)};qdTraco(g,s);Q.pend++;mandar({acao:'quadroTraco',tr:s})}return}
+  try{c.setPointerCapture(e.pointerId)}catch(_){}
+  Q.d={t:'p',c:Q.f==='b'?'#ffffff':Q.cor,w:Q.f==='b'?Q.w*5:Q.w,p:[x,y]};qdTraco(g,Q.d)};
+ c.onpointermove=e=>{const d=Q.d;if(!d)return;const[x,y]=pos(e),p=d.p,n=p.length;if(Math.hypot(x-p[n-2],y-p[n-1])<2||n>=2000)return;p.push(x,y);g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=d.c;g.lineWidth=d.w;g.beginPath();g.moveTo(p[n-2],p[n-1]);g.lineTo(x,y);g.stroke();g.restore()};
+ c.onpointerup=c.onpointercancel=()=>{const s=Q.d;if(!s)return;Q.d=null;Q.pend++;mandar({acao:'quadroTraco',tr:s})};
+ const t=setInterval(()=>{if(!c.isConnected){clearInterval(t);return}if(Q.d||Q.q)return;mandar({acao:'quadroVer'})},2500);
+ mandar({acao:'quadroVer'});
+}
+function quadroLista(el,l,abrirFn,api,aoMudar){
+ if(!el)return;
+ el.innerHTML=(l||[]).map((q,i)=>`<p><b>${E(q.nome)}</b> <small>${E(q.quando)}</small> <button onclick="quadroAbrirSalvo(${i})">Abrir</button> <button onclick="quadroApagar(${i})">Apagar</button></p>`).join('')||'<p>Nenhum quadro salvo ainda.</p>';
+ window.quadroAbrirSalvo=i=>abrirFn(l[i].arq.id,'Quadro',l[i].arq.t);
+ window.quadroApagar=async i=>{if(!confirm('Apagar este quadro salvo?'))return;try{aoMudar((await api({acao:'quadroApagar',id:l[i].id})).quadros)}catch(e){alert(e.message)}};
+}
+/* ===== Quadro (aluno) ===== */
+const irSemQuadro=ir;
+ir=function(a){irSemQuadro(a);$('n').insertAdjacentHTML('afterbegin',`<button onclick="ir('Quadro')">${a=='Quadro'?'<b>Quadro</b>':'Quadro'}</button>`);
+ if(a=='Quadro'){z={quadro:1};$('m').innerHTML='<section><h2>Quadro da aula</h2><p>Você e a teacher veem os traços um do outro. Escreva, desenhe, desfaça e salve.</p><div id="qdbox"></div></section><section><h2>Quadros salvos</h2><div id="qdlista"></div></section>';
+  const ap=l=>{D.extra=D.extra||{};D.extra.quadros=l;quadroLista($('qdlista'),l,(id,n,t)=>abrirArq(id,'material',t),api,ap)};
+  quadroIniciar($('qdbox'),'a',api,ap);ap(X().quadros||[])}};
+
 </script>
 </body></html>

@@ -120,7 +120,7 @@ async function run(el,fn){const o=$(el);o.textContent='Pensando…';try{await fn
 
 if(!/^C2 /m.test(D.syl)&&D.mat=='Inglês')D.syl+='\nC1 Avançado: ênfase e inversão, cleft sentences, hedging, conectivos avançados, idioms e collocations, registro formal e informal, textos longos e complexos, argumentação\nC2 Proficiência: nuances e ironia, estilo, expressões idiomáticas, textos acadêmicos e literários, debates espontâneos, resumo de várias fontes, sotaques variados';
 const situacao=()=>{const p=Object.values(D.pres),f=p.length?Math.round(100*p.filter(x=>x=='Falta').length/p.length):0,m=notaBoletim();return `<p><b>${m==null?'Nota do boletim não lançada':m>=cfg().corte&&f<25?'Aprovado':'Reprovado até agora'}</b> (${m==null?'sem nota':`nota ${fmtNota(m)}`}, faltas ${f}%)</p>`};
-const T={'Início':inicio,Aula:aula,Folha:modelo,Atividades:ativ,Corrigir:corr,Boletim:bol,Sala:sala,Ajustes:aj};let tab='Início';
+const T={'Início':inicio,Aula:aula,Folha:modelo,Atividades:ativ,Boletim:bol,Sala:sala,Ajustes:aj};let tab='Início';
 function go(t){tab=t;$('sub').textContent=`${D.mat} com ${D.prof}`;$('nav').innerHTML=Object.keys(T).map(n=>B(n,`go('${n}')`,n==t?'on':'')).join('');$('m').innerHTML=(HELP[t]?`<p>${HELP[t]}</p>`:'')+T[t]()}
 const temas=()=>D.syl.split('\n').filter(Boolean);
 const seletor=()=>`<label>Módulo<select id="mod">${opts(temas().map(l=>l.split(':')[0]))}</select></label><label>Assunto específico (ou escreva outro)<input id="tema" placeholder="ex.: am, is, are"></label>`;
@@ -182,8 +182,8 @@ const figuras=usarIA=>run('fg',async()=>{const fs=[...$('figs').files];if(!fs.le
  const imgs=await Promise.all(fs.map(f=>reduz(f,400,'image/jpeg'))),per=v('perg')||'Que objeto é esse? Escreva o nome em inglês.';
  let r=[];if(usarIA){r=(await ia(`São ${imgs.length} imagens, nesta ordem. Para a pergunta "${per}", dê a resposta esperada de cada uma. JSON: {"r":["resposta"]}`,true,imgs.map(i=>({inlineData:{mimeType:'image/jpeg',data:i.split(',')[1]}})))).r}
  guarda({id:Date.now(),nome:v('fn')||'Atividade com figuras',qs:imgs.map((img,i)=>({t:'img',q:per,img,r:r[i]||''}))})});
-function inicio(){return S(`<h2>Painel da professora</h2>`+[['Ajustes','1. Ligar a IA','Só na primeira vez: cole sua chave do Gemini.'],['Aula','2. Preparar a aula','Aprenda o assunto e veja como explicar.'],['Folha','3. Deixar a prova bonita','Escolha logo, cores e disposição.'],['Atividades','4. Criar a atividade','Depois baixe em PDF ou mande para ele.'],['Corrigir','5. Corrigir','Receba pela Sala ou envie uma foto.'],['Boletim','6. Acompanhar','Notas, presença e pontos fracos.']].map(([a,b,c])=>`<p>${B(b,`go('${a}')`,'p')}<br>${c}</p>`).join(''))}
-const HELP={Aula:'Escolha o assunto e toque no que você precisa.',Atividades:'Escolha o assunto e toque em "Criar com IA". Leia as questões antes de entregar.',Folha:'Mude as opções e veja o resultado embaixo. Vale para todas as provas.',Corrigir:'Confira a correção da IA antes de lançar a nota.',Boletim:'Marque a presença no dia da aula.',Ajustes:'A chave é gratuita em aistudio.google.com.'};
+function inicio(){return S(`<h2>Painel da professora</h2>`+[['Ajustes','1. Ligar a IA','Só na primeira vez: cole sua chave do Gemini.'],['Aula','2. Preparar a aula','Aprenda o assunto e veja como explicar.'],['Folha','3. Deixar a prova bonita','Escolha logo, cores e disposição.'],['Atividades','4. Criar a atividade','Depois baixe em PDF ou mande para ele.'],['Provas','5. Corrigir à mão','Veja o que ele entregou, dê a nota e os comentários.'],['Boletim','6. Acompanhar','Notas, presença e pontos fracos.']].map(([a,b,c])=>`<p>${B(b,`go('${a}')`,'p')}<br>${c}</p>`).join(''))}
+const HELP={Aula:'Escolha o assunto e toque no que você precisa.',Atividades:'Escolha o assunto e toque em "Criar com IA". Leia as questões antes de entregar.',Folha:'Mude as opções e veja o resultado embaixo. Vale para todas as provas.',Boletim:'Marque a presença no dia da aula.',Ajustes:'A chave é gratuita em aistudio.google.com.'};
 const gab=z=>`<h1>Gabarito: ${E(z.nome)}</h1><ol>${z.qs.map(x=>`<li>${E(x.t=='mc'?x.o[x.c]:x.t=='lig'?x.pairs.map(p=>p.join(' = ')).join('; '):x.r)}</li>`).join('')}</ol>`;
 function pdf(h){$('pr').innerHTML=h;print()}
 const pub=()=>enc({id:q.id,nome:q.nome,tempo:q.tempo,apoio:q.apoio,inicio:q.inicio,final:q.final,assunto:q.assunto,prazo:q.prazo,de:q.de,texto:q.texto,qs:q.qs.map(x=>x.t=='mc'?{t:x.t,q:x.q,o:x.o,img:x.img}:x.t=='lig'?{t:x.t,q:x.q,img:x.img,e:x.pairs.map(p=>p[0]),d:x.pairs.map(p=>p[1]).sort()}:{t:x.t,q:x.q,img:x.img})});
@@ -194,23 +194,7 @@ function link(){if(q.qs.some(x=>x.img)){$('lk').textContent='Com figuras o link 
 function arquivo(){const c=document.documentElement.cloneNode(true);['sub','nav','m','pr'].forEach(i=>c.querySelector('#'+i).innerHTML='');
  const t=document.createElement('script');t.textContent=`window.QZ='${pub()}'`;c.querySelector('head').appendChild(t);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+c.outerHTML],{type:'text/html'}));a.download='quiz.html';a.click()}
-function corr(){return S(`<h2>Corrigir quiz ou prova</h2><p>As entregas dele chegam na aba <b>Sala</b>. Toque em "Atualizar" e depois em "Corrigir": a correção aparece aqui.</p><details><summary>Só se ele usou o arquivo quiz.html</summary><textarea id="cod" placeholder="Cole o código dele"></textarea>${B('Corrigir código',"corrigir()")}</details><div id="c"></div>`)+
-S(`<h2>Corrigir trabalho</h2><input id="tn" placeholder="Nome do trabalho"><textarea id="tr" placeholder="Enunciado e resposta dele (ou instruções)"></textarea>${campo('tf','Foto ou PDF do trabalho ou prova')}${B('Corrigir com IA',"trabalho()")}<div id="t"></div>`)}
-let alvo;
-const IAQ='Avalie também indícios de texto feito por IA (baixo, médio ou alto), avisando no comentário que isso não é prova. JSON: {"nota":0,"coment":"correção questão por questão","fracos":"pontos fracos em poucas palavras","devolutiva":"onde ele errou e o certo, escrito pela professora para o aluno, sem citar IA nem indícios"}';
 let C;
-const corrigir=()=>run('c',async o=>{let a;try{a=dec(v('cod'))}catch(e){throw Error('Código incompleto.')}
- const z=D.quiz.find(x=>x.id==a.id);if(!z)throw Error('Esta atividade não está salva neste aparelho.');
- const arq=[];for(const f of a.arq||[])if(/^(image|text)\/|pdf/.test(f.t))arq.push({inlineData:{mimeType:f.t,data:(await chama({acao:'baixar',id:f.id})).data}});
- const qs=z.qs.length?z.qs:[{t:'dis',q:z.texto||z.nome,p:10}];
- const itens=qs.map((x,i)=>{const r=a.a[i],p=x.p||1;let f=0;if(x.t=='mc')f=+(r===x.o[x.c]);if(x.t=='lig')f=x.pairs.filter((y,j)=>r?.[j]===y[1]).length/x.pairs.length;
-  return {q:x.q,nv:x.nivel,resp:Array.isArray(r)?r.join('; '):r||a.texto||'',max:p,pts:+(f*p).toFixed(2),com:'',ab:x.t!='mc'&&x.t!='lig',certo:x.t=='mc'?x.o[x.c]:x.t=='lig'?x.pairs.map(y=>y.join(' = ')).join('; '):x.r}});
- const r=await ia(`Corrija. Itens: ${JSON.stringify(itens)}. Texto entregue: ${a.texto||''}. Para cada item, na ordem, dê "f" de 0 a 1 (acerto) e "com" (comentário da professora ao aluno, sem citar IA). Em "aviso", diga à professora os indícios de texto feito por IA, lembrando que não é prova. JSON: {"itens":[{"f":0,"com":""}],"devolutiva":"recado geral ao aluno","fracos":"","aviso":""}`,true,arq);
- itens.forEach((x,i)=>{const y=r.itens?.[i]||{};if(x.ab)x.pts=+((y.f||0)*x.max).toFixed(2);x.com=y.com||''});
- painel(o,{tid:z.id,nome:z.nome,tp:z.nome.split(':')[0],assunto:z.assunto,prazo:z.prazo,multa:z.multa,itens,r,arq:a.arq||[],entrega:a.d,s:a.s,tent:a.tent})});
-const trabalho=()=>run('t',async o=>{const arq=await ler('tf');if(!arq.length&&!v('tr'))throw Error('Envie um arquivo ou cole o texto.');
- const r=await ia(`Corrija: ${v('tr')}. JSON: {"nota":0,"devolutiva":"recado ao aluno, sem citar IA","fracos":""}`,true,arq);
- painel(o,{tid:0,nome:v('tn')||'Trabalho',tp:'Trabalho',itens:[{q:'Trabalho',resp:v('tr'),max:100,pts:r.nota||0,com:''}],r,arq:[]})});
 function painel(o,c){C=c;C.fotos=[];const tarde=c.prazo&&c.entrega>c.prazo;
  o.innerHTML=(c.tent?`<p><b>Chance ${c.tent} de 2.</b> Se ele fez duas, devolva a nota da que teve mais acertos.</p>`:'')+(c.r.aviso?`<p><small>Só para você: ${E(c.r.aviso)} ${c.s?`Tempo ${c.s.seg}s, colou ${c.s.colou}, saiu ${c.s.sai}.`:''}</small></p>`:'')+c.itens.map((x,i)=>`<hr><b>${i+1}. ${E(x.q)}</b>${x.nv&&NOMEN[x.nv]?` <small>(${E(NOMEN[x.nv])})</small>`:''}<div class="out">Ele: ${E(x.resp)}\nCerto: ${E(x.certo||'')}</div><label>Sua nota (máximo: ${x.max} pontos)<input type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 0,7" id="p${i}" value=""></label><textarea id="c${i}" placeholder="Comentário desta questão (opcional)"></textarea><input type="file" id="x${i}" multiple>`).join('')+
  c.arq.filter(f=>f.t.startsWith('image')).map(f=>B('Riscar a foto '+E(f.n),`riscarDele('${E(f.id)}','${E(f.t)}')`)).join('')+
@@ -227,7 +211,7 @@ function riscar(src){const im=new Image();im.onload=()=>{const k=Math.min(1,1000
  bt('Caneta',()=>texto=false);bt('Escrever',()=>texto=true);bt('Guardar marcação',()=>{C.fotos.push(c.toDataURL('image/jpeg',.8));$('nf2').textContent=C.fotos.length+' imagem(ns) marcada(s).';o.remove()});bt('Cancelar',()=>o.remove());o.appendChild(c);document.body.appendChild(o)};im.src=src}
 const pdfCor=()=>pdf(`<h1>${E(C.nome)}</h1>`+C.itens.map((x,i)=>`<p><b>${i+1}. ${E(x.q)}</b><br>Resposta: ${E(x.resp)}<br>Pontos: ${E(v('p'+i))} de ${x.max}<br>${E(v('c'+i))}</p>`).join('')+`<p>${E(v('rec'))}</p>`+C.fotos.map(f=>`<img src="${f}" style="max-width:100%">`).join(''));
 async function subir(nome,tipo,data){return (await chama({acao:'subir',nome,tipo,data})).arq}
-async function publicarNota(n){if(n.tid)D.notas=D.notas.filter(x=>x.tid!==n.tid);D.notas.push(n);save();if(D.sala)await naSala({acao:'nota',n})}
+async function publicarNota(n){const i=n.tid?D.notas.findIndex(x=>x.tid===n.tid):-1;if(i>=0)D.notas[i]=n;else D.notas.push(n);save();if(D.sala)await naSala({acao:'nota',n})}
 const notaManual=i=>{const raw=v('p'+i).replace(',','.');return raw===''?null:Number(raw)};
 const lancar=()=>run('dv',async o=>{const itens=[];let tot=0,max=0;
  for(const [i,x] of C.itens.entries()){const pts=notaManual(i);if(pts===null){alert('Preencha a nota da questão '+(i+1)+'. Se decidir dar zero, digite 0.');$('p'+i).focus();return}if(!Number.isFinite(pts)||pts<0||pts>x.max){alert('A nota da questão '+(i+1)+' deve ficar entre 0 e '+x.max+'.');$('p'+i).focus();return}const arq=[];tot+=pts;max+=x.max;for(const f of $('x'+i).files)arq.push(await subir(f.name,f.type||'application/octet-stream',await b64(f)));itens.push({q:x.q,resp:x.resp,pts,max:x.max,com:v('c'+i),arq})}
@@ -245,15 +229,16 @@ const porAssunto=()=>{const g={};D.notas.forEach(x=>(g[x.assunto||x.nome]??=[]).
 function ajustePerfil(){const c=cfg();return S(`<h2>Nível, pesos e aprovação</h2><label>Nível dele hoje<select onchange="D.perfil={...cfg(),nivel:this.value};enviarPerfil()">${opts(['A0','A1','A2','B1','B2','C1','C2'],c.nivel)}</select></label><label>Nota mínima<input type="number" value="${c.corte}" onchange="D.perfil={...cfg(),corte:+this.value};enviarPerfil()"></label>`+Object.entries(c.pesos).map(([k,p])=>`<label>Peso: ${k}<input type="number" value="${p}" onchange="D.perfil={...cfg(),pesos:{...cfg().pesos,${k}:+this.value}};enviarPerfil()"></label>`).join(''))}
 const extras=()=>[['assunto','Assunto','text'],['apoio','Frase de apoio','text'],['inicio','Texto de abertura / orientações','textarea'],['final','Frase de encerramento','textarea'],['de','Liberar em','date'],['prazo','Entregar até','date'],['multa','Desconto por atraso (%)','number'],['tempo','Tempo em minutos (vazio = sem limite)','number']].map(([k,n,t])=>`<label>${n}${t==='textarea'?`<textarea onchange="q.${k}=this.value;save()" placeholder="Opcional">${E(q[k]||'')}</textarea>`:`<input type="${t}" value="${E(q[k])}" onchange="q.${k}=this.value;save()">`}</label>`).join('');
 const sit=n=>n>=90?'Dominado':n>=70?'Precisa revisar':'Reestudar';
-const media=()=>{let t=0,w=0;D.notas.forEach(x=>{const p=cfg().pesos[x.tp]??(x.tp=='Diagnóstico'?0:1);t+=x.n*p;w+=p});return w?Math.round(t/w):null};
+const media=()=>{let t=0,w=0;D.notas.forEach(x=>{const p=cfg().pesos[x.tp]??(x.tp=='Diagnóstico'?0:1);t+=x.n*p;w+=p});return w?Math.round(100*t/w)/100:null};
 const fmtNota=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
-const dadosBoletim=()=>D.boletimCfg||(D.boletimCfg={modo:'manual',manual:'',selecionadas:[]});
-const notaBoletim=()=>{const b=dadosBoletim();if(b.modo==='manual'){const n=String(b.manual??'').trim().replace(',','.');return n===''||!Number.isFinite(Number(n))?null:Number(n)}const l=(b.selecionadas||[]).map(i=>D.notas[+i]).filter(Boolean);if(!l.length)return null;const soma=l.reduce((a,x)=>a+(Number(x.n)||0),0);return b.modo==='soma'?soma:soma/l.length};
+const nk=x=>String(x.tid??(x.nome+'|'+x.d));
+const dadosBoletim=()=>{const b=D.boletimCfg||(D.boletimCfg={modo:'manual',manual:'',selecionadas:[]});b.selecionadas=(b.selecionadas||[]).map(s=>/^\d+$/.test(s)&&D.notas[+s]?nk(D.notas[+s]):s);return b};
+const notaBoletim=()=>{const b=dadosBoletim();if(b.modo==='manual'){const n=String(b.manual??'').trim().replace(',','.');return n===''||!Number.isFinite(Number(n))?null:Number(n)}const l=(b.selecionadas||[]).map(k=>D.notas.find(x=>nk(x)===k)).filter(Boolean);if(!l.length)return null;const soma=l.reduce((a,x)=>a+(Number(x.n)||0),0);return b.modo==='soma'?soma:soma/l.length};
 function mudarModoBoletim(m){dadosBoletim().modo=m;save();go('Boletim')}
 function salvarNotaBoletim(v){dadosBoletim().manual=v;save();go('Boletim')}
-function boletimToggle(i,marcado){const b=dadosBoletim(),a=b.selecionadas||[];b.selecionadas=marcado?[...new Set([...a,String(i)])]:a.filter(x=>String(x)!==String(i));save();go('Boletim')}
+function boletimToggle(i,marcado){const b=dadosBoletim(),a=b.selecionadas||[],k=nk(D.notas[i]);b.selecionadas=marcado?[...new Set([...a,k])]:a.filter(x=>x!==k);save();go('Boletim')}
 const resumo=()=>D.notas.slice(-10).map(x=>x.nome+' '+x.n).join('; ')||'sem notas';
-function painelLancamento(){const b=dadosBoletim(),n=notaBoletim(),selecionadas=b.selecionadas||[];return `<h2>Lançamento da nota no boletim</h2><p>Escolha como deseja lançar a nota. A média não será aplicada automaticamente.</p><label>Forma de lançamento<select onchange="mudarModoBoletim(this.value)"><option value="manual" ${b.modo==='manual'?'selected':''}>Nota manual</option><option value="soma" ${b.modo==='soma'?'selected':''}>Somar avaliações selecionadas</option><option value="media" ${b.modo==='media'?'selected':''}>Calcular média das avaliações selecionadas</option></select></label>${b.modo==='manual'?`<label>Nota que deseja lançar<input type="text" inputmode="decimal" placeholder="Ex.: 8,5" value="${E(b.manual??'')}" onchange="salvarNotaBoletim(this.value)"></label>`:`<p><b>Selecione as avaliações que entram no cálculo:</b></p>${D.notas.map((x,i)=>`<label><input type="checkbox" ${selecionadas.includes(String(i))?'checked':''} onchange="boletimToggle(${i},this.checked)"> ${E(x.nome)} — ${E(x.tp||'Atividade')} — nota ${fmtNota(x.n)}</label>`).join('')||'<p>Nenhuma avaliação lançada ainda.</p>'}<small>${b.modo==='soma'?'A soma pode ultrapassar 100, conforme as notas selecionadas.':'A média será calculada somente com as avaliações marcadas.'}</small>`}<div class="nota">${n==null?'—':fmtNota(n)}</div><p>${n==null?'Preencha a nota ou selecione avaliações.':`Nota que será exibida no boletim: <b>${fmtNota(n)}</b>`}</p>${B('Atualizar boletim',"go('Boletim')")}`};
+function painelLancamento(){const b=dadosBoletim(),n=notaBoletim(),selecionadas=b.selecionadas||[];return `<h2>Lançamento da nota no boletim</h2><p>Escolha como deseja lançar a nota. A média não será aplicada automaticamente.</p><label>Forma de lançamento<select onchange="mudarModoBoletim(this.value)"><option value="manual" ${b.modo==='manual'?'selected':''}>Nota manual</option><option value="soma" ${b.modo==='soma'?'selected':''}>Somar avaliações selecionadas</option><option value="media" ${b.modo==='media'?'selected':''}>Calcular média das avaliações selecionadas</option></select></label>${b.modo==='manual'?`<label>Nota que deseja lançar<input type="text" inputmode="decimal" placeholder="Ex.: 8,5" value="${E(b.manual??'')}" onchange="salvarNotaBoletim(this.value)"></label>`:`<p><b>Selecione as avaliações que entram no cálculo:</b></p>${D.notas.map((x,i)=>`<label><input type="checkbox" ${selecionadas.includes(nk(x))?'checked':''} onchange="boletimToggle(${i},this.checked)"> ${E(x.nome)} — ${E(x.tp||'Atividade')} — nota ${fmtNota(x.n)}</label>`).join('')||'<p>Nenhuma avaliação lançada ainda.</p>'}<small>${b.modo==='soma'?'A soma pode ultrapassar 100, conforme as notas selecionadas.':'A média será calculada somente com as avaliações marcadas.'}</small>`}<div class="nota">${n==null?'—':fmtNota(n)}</div><p>${n==null?'Preencha a nota ou selecione avaliações.':`Nota que será exibida no boletim: <b>${fmtNota(n)}</b>`}</p>${B('Atualizar boletim',"go('Boletim')")}`};
 function boletim(){const p=Object.values(D.pres),f=p.filter(x=>x=='Falta').length,n=notaBoletim();return `<h2>Boletim de ${E(D.aluno)}</h2>${situacao()}${n!=null?`<div class="nota">${fmtNota(n)}</div> ${sit(n)}`:'Sem nota lançada no boletim.'}
 <table><tr><th>Data</th><th>Atividade</th><th>Nota</th></tr>${D.notas.map(x=>`<tr><td>${x.d}</td><td>${E(x.m||D.mat)}: ${E(x.nome)} (${E(x.tp||'Atividade')})</td><td>${fmtNota(x.n)}, ${sit(x.n)}</td></tr>`).join('')}</table><p>Presenças: ${p.length-f}. Faltas: ${f}.</p>
 <table>${Object.entries(D.pres).sort().map(([d,s])=>`<tr><td>${d}</td><td>${s}</td></tr>`).join('')}</table>`}
@@ -312,7 +297,7 @@ let vendo=false;
 async function sozinho(){if(vendo||document.hidden||!$('nav')||!D.sala||!(D.senha||gtoken))return;vendo=true;
  try{const j=await chama({acao:'ver'}),pres={...D.pres,...j.pres};if(JSON.stringify([j.resp,j.tarefas,pres])!==JSON.stringify([D.caixa,D.tar,D.pres])){D.caixa=j.resp;D.tar=j.tarefas;D.pres=pres;save();if($('cx'))$('cx').innerHTML=recebidos()}}catch(e){}finally{vendo=false}}
 setInterval(sozinho,30000);document.addEventListener('visibilitychange',sozinho);
-function receber(i){const c=enc(D.caixa[i]);go('Corrigir');$('cod').value=c;corrigir()}
+function receber(i){go('Provas')}
 function aluno(){const z=dec(window.QZ||location.hash.slice(3)),ini=Date.now(),s={colou:0,sai:0};
  $('nav').remove();$('sub').textContent=z.nome;
  document.onpaste=()=>s.colou++;document.onvisibilitychange=()=>document.hidden&&s.sai++;
@@ -344,8 +329,8 @@ S('<h2>Atividade que vale presença</h2><p>O dia fica como falta até ele entreg
 S('<h2>Materiais</h2>'+inp('ma1','Assunto')+inp('mn1','Título')+inp('mt1','Texto ou link')+'<input type="file" id="mf" multiple>'+B('Enviar','tbMaterial()','p')+tbLista(x.mat,'mat'))+
 S('<h2>Palavras</h2>'+inp('ven','Em inglês')+inp('vpt','Em português')+B('Gravar minha voz','tbGravar(this)')+'<label>ou envie um áudio<input type="file" id="vf" accept="audio/*"></label>'+B('Adicionar','tbPalavra()','p')+tbLista(x.vocab,'vocab'))+
 S('<h2>Dúvidas dele</h2><div id="dv">'+tbDuv()+'</div>')};
-async function tbVer(){if(document.hidden||!D.sala||!(D.senha||gtoken))return;try{D.x=(await chama({acao:'ver'})).extra;if($('dv'))$('dv').innerHTML=tbDuv()}catch(e){}}
-setInterval(tbVer,30000);if($('nav')){go(tab);tbVer().then(()=>tab=='Extras'&&go(tab))}
+async function tbVer(){if(document.hidden||!D.sala||!(D.senha||gtoken))return;try{const j=await chama({acao:'ver'});D.x=j.extra;if(Array.isArray(j.resp))D.caixa=j.resp;if(Array.isArray(j.tarefas))D.tar=j.tarefas;if(j.pres)Object.assign(D.pres,j.pres);if($('dv'))$('dv').innerHTML=tbDuv()}catch(e){}}
+setInterval(tbVer,30000);if($('nav')){go(tab);tbVer().then(()=>{if(tab!='Quadro'&&!document.activeElement?.closest?.('#m'))go(tab)})}
 
 async function tbC(x){try{const j=await chama(x);D.x=j.extra;D.tar=j.tarefas;save();go('Curso')}catch(e){alert(e.message)}}
 function tbCurso(){tbC({acao:'curso',curso:{objetivos:v('cob'),modulos:temas().map((l,i)=>({nome:l.split(':')[0],feito:$('fm'+i).checked}))}})}
@@ -412,7 +397,7 @@ function tbCalc(t,r,k){
  const itens=t.qs.map((x,i)=>{
   const m=+x.p||1,c=$(`c${t.id}_${k}_${i}`);
   const preenchido=!!c&&c.value.trim()!=='';
-  const pts=preenchido?Math.min(m,Math.max(0,+c.value||0)):0;
+  const pts=preenchido?Math.max(0,+c.value||0):0;
   if(!preenchido)pendentes++;
   tot+=pts;max+=m;
   const a=r.a?.[i];
@@ -420,35 +405,55 @@ function tbCalc(t,r,k){
  });
  return{itens,tot,max,pendentes};
 }
-async function tbLancar(id,k){
+const tbCorr=(id,k)=>(D.corr||{})[id+'_'+k];
+const MODOS={melhor:'Melhor chance',primeira:'Primeira chance',ultima:'Última chance',media:'Média das chances',manual:'Nota manual'};
+async function tbSalvarChance(id,k){
  try{
-  const t=D.tar.find(t=>t.id===id),rs=D.caixa.filter(r=>r.id===id);
-  const cand=(k=='melhor'?rs:rs.filter(r=>(r.tent||1)===k)).map(r=>({r,k:r.tent||1,...tbCalc(t,r,r.tent||1)}));
-  if(!cand.length)return;
-  let melhor=null;cand.forEach(c=>{if(!melhor||c.tot/c.max>melhor.tot/melhor.max)melhor=c});
-  if(melhor.pendentes){
-   alert(`Ainda faltam ${melhor.pendentes} questão(ões) para corrigir. Preencha a pontuação de cada uma. Se a resposta estiver em branco ou totalmente errada, digite 0.`);
-   return;
+  const t=D.tar.find(t=>t.id===id),r=D.caixa.find(r=>r.id===id&&(r.tent||1)===k);
+  if(!t||!r)return;
+  const c=tbCalc(t,r,k),nf=v(`nf${id}_${k}`).replace(',','.'),livre=nf!==''&&Number.isFinite(+nf)&&+nf>=0;
+  if(!livre&&c.pendentes){alert(`Ainda faltam ${c.pendentes} questão(ões). Preencha os pontos de cada uma (0 se estiver errada ou em branco) ou digite direto a nota final desta chance.`);return}
+  let n=livre?Math.round(+nf*100)/100:Math.round(100*c.tot/c.max);
+  const mu=$('mu'+id);if(!livre&&t.prazo&&r.d>t.prazo&&mu)n=Math.round(n*(1-Math.min(100,+mu.value||0)/100));
+  (D.corr||(D.corr={}))[id+'_'+k]={k,n,livre:livre?nf:'',itens:c.itens,d:r.d};
+  save();await tbAplicar(id)
+ }catch(e){alert(e.message)}
+}
+function tbModo(id,m){const vl=D.vale||(D.vale={});vl[id]={...(vl[id]||{}),modo:m};save()}
+function tbManual(id,x){const vl=D.vale||(D.vale={});vl[id]={...(vl[id]||{}),manual:x};save()}
+async function tbAplicar(id){
+ try{
+  const t=D.tar.find(t=>t.id===id),rs=D.caixa.filter(r=>r.id===id),vl=(D.vale||(D.vale={}))[id]||(D.vale[id]={}),modo=vl.modo||'melhor';
+  if($('rc'+id))vl.recado=v('rc'+id);
+  const cs=[1,2].map(k=>tbCorr(id,k)).filter(Boolean);
+  let n,ref=cs[cs.length-1]||null;
+  if(modo==='manual'){const m=String(vl.manual??'').trim().replace(',','.');if(m===''||!Number.isFinite(+m))return alert('Digite a nota manual no campo "Nota manual".');n=Math.round(+m*100)/100}
+  else{
+   if(!cs.length)return alert('Salve a correção de pelo menos uma chance primeiro.');
+   if(modo==='primeira'){ref=cs.find(c=>c.k===1);if(!ref)return alert('A 1ª chance ainda não foi corrigida.');n=ref.n}
+   else if(modo==='ultima'){n=ref.n}
+   else if(modo==='media'){n=Math.round(100*cs.reduce((a,c)=>a+c.n,0)/cs.length)/100}
+   else{ref=cs.reduce((a,c)=>c.n>a.n?c:a);n=ref.n}
   }
-  if(+t.tempo>0&&rs.length<2&&!confirm('A 2ª chance ainda não foi feita. Se devolver agora, ele não poderá usá-la. Continuar?'))return;
-  let n=Math.round(100*melhor.tot/melhor.max);const mu=$('mu'+id);if(t.prazo&&melhor.r.d>t.prazo&&mu)n=Math.round(n*(1-Math.min(100,+mu.value||0)/100));
-  await publicarNota({tid:id,nome:t.nome,tp:t.tipo,m:t.materia,assunto:t.assunto||t.nome,d:hoje(),n,nota:n,itens:melhor.itens,recado:v('rc'+id),tent:melhor.k});
+  if(+t.tempo>0&&rs.length<2&&!tbNota(id)&&!confirm('A 2ª chance ainda não foi feita. Se devolver agora, ele não poderá usá-la. Continuar?'))return;
+  save();
+  await publicarNota({tid:id,nome:t.nome,tp:t.tipo,m:t.materia,assunto:t.assunto||t.nome,d:hoje(),n,nota:n,itens:ref?ref.itens:[],recado:vl.recado||'',anexos:(D.fotosCorr||{})[id]||[],tent:modo==='media'||modo==='manual'?undefined:ref?.k,modo});
   await tbVer();go('Provas')
  }catch(e){alert(e.message)}
 }
 function tbItens(t,r,k){
+ const cs=tbCorr(t.id,k);
  return (r.texto?`<p>${E(r.texto)}</p>`:'')+t.qs.map((x,i)=>{
-  const a=r.a?.[i],max=+x.p||1,nv=t.niv?.[i],
-   resp=a?.id?`<button onclick='tbOuvir(${E(JSON.stringify(a))},this)'>🎧 Ouvir gravação</button>`:E(Array.isArray(a)?a.join(', '):a||'<em>Não respondeu</em>');
-  return `<p><b>${i+1}. ${E(x.q)}</b>${nv&&NOMEN[nv]?` <small>(${NOMEN[nv]})</small>`:''}<br>Resposta: ${resp}</p>${inp(`c${t.id}_${k}_${i}`,`Pontos (de ${max})`,'','number')}${inp(`m${t.id}_${k}_${i}`,'Comentário para ele (opcional)')}`;
- }).join('');
+  const a=r.a?.[i],max=+x.p||1,nv=t.niv?.[i],it=cs?.itens?.[i],
+   resp=a?.id?`<button onclick='tbOuvir(${E(JSON.stringify(a))},this)'>🎧 Ouvir gravação</button>`:(a==null||a===''?'<em>Não respondeu</em>':E(Array.isArray(a)?a.join(', '):a));
+  return `<p><b>${i+1}. ${E(x.q)}</b>${nv&&NOMEN[nv]?` <small>(${NOMEN[nv]})</small>`:''}<br>Resposta: ${resp}</p>${inp(`c${t.id}_${k}_${i}`,`Pontos (de ${max}; pode passar)`,it?it.pts:'','number')}${inp(`m${t.id}_${k}_${i}`,'Comentário desta questão (ele vê)',it?.com||'')}`;
+ }).join('')+tbArquivos(t,r,k)+inp(`nf${t.id}_${k}`,'Nota final desta chance (opcional, qualquer valor). Se preencher, vale ela e não os pontos.',cs?.livre||'');
 }
-const tbLista2=()=>tbAtiv().filter(t=>t.qs?.length).map(t=>{const n=tbNota(t.id),rs=D.caixa.filter(r=>r.id===t.id).sort((a,b)=>(a.tent||1)-(b.tent||1)),timed=+t.tempo>0,tarde=t.prazo&&rs.some(r=>r.d>t.prazo),
+const tbLista2=()=>tbAtiv().filter(t=>t.qs?.length).map(t=>{const n=tbNota(t.id),rs=D.caixa.filter(r=>r.id===t.id).sort((a,b)=>(a.tent||1)-(b.tent||1)),timed=+t.tempo>0,tarde=t.prazo&&rs.some(r=>r.d>t.prazo),vl=(D.vale||{})[t.id]||{},modo=vl.modo||'melhor',
  st=n&&!n.auto?'Devolvida':n?'Nota automática pronta':rs.length?'Entregue, falta você corrigir':'Pendente';
- return S(`<h3>${n?`<span class="selo">${n.nota??n.n}</span> `:''}${E(t.nome)}</h3><small>${st}${timed?` · chances usadas: ${rs.length} de 2`:''}${n?.tent&&timed?` · a nota veio da chance ${n.tent}`:''}</small>`+
- rs.map(r=>{const k=r.tent||1;return `<details ${n&&!n.auto?'':'open'}><summary><b>${timed||rs.length>1?'Chance '+k:'Entrega'}</b> · ${dataBR(r.d)}${t.prazo&&r.d>t.prazo?' · fora do prazo':''}${r.s?` · ${r.s.seg}s, colou ${r.s.colou}, saiu ${r.s.sai}`:''}</summary>${tbItens(t,r,k)}${B(`Devolver com a chance ${k}`,`tbLancar(${t.id},${k})`,'p')}</details>`}).join('')+
- (rs.length>1?B('Devolver a maior das duas',`tbLancar(${t.id},'melhor')`,'p'):'')+
- (rs.length?inp('rc'+t.id,'Recado geral')+(tarde?inp('mu'+t.id,'Entregue fora do prazo. Descontar (%)',t.multa||0,'number'):''):''))}).join('');
+ return S(`<h3>${n?`<span class="selo">${n.nota??n.n}</span> `:''}${E(t.nome)}</h3><small>${st}${timed?` · chances usadas: ${rs.length} de 2`:''}${n?.tent&&timed?` · a nota veio da chance ${n.tent}`:''}${n?.modo?` · vale: ${MODOS[n.modo]||''}`:''}</small>`+
+ rs.map(r=>{const k=r.tent||1,c=tbCorr(t.id,k);return `<details ${n&&!n.auto?'':'open'}><summary><b>${timed||rs.length>1?'Chance '+k:'Entrega'}</b> · ${dataBR(r.d)}${t.prazo&&r.d>t.prazo?' · fora do prazo':''}${r.s?` · ${r.s.seg}s, colou ${r.s.colou}, saiu ${r.s.sai}`:''}${c?` · corrigida: ${c.n}`:''}</summary>${tbItens(t,r,k)}${B(`Salvar correção da chance ${k}`,`tbSalvarChance(${t.id},${k})`,'p')}</details>`}).join('')+
+ (rs.length?`<h4>Qual nota vale no boletim</h4><label>Valer<select onchange="tbModo(${t.id},this.value)">${Object.entries(MODOS).map(([m,l])=>`<option value="${m}" ${m==modo?'selected':''}>${l}</option>`).join('')}</select></label><label>Nota manual (só vale se escolher "Nota manual")<input id="nm${t.id}" type="text" inputmode="decimal" value="${E(vl.manual??'')}" onchange="tbManual(${t.id},this.value)"></label>`+inp('rc'+t.id,'Comentário geral para ele',n?.recado||vl.recado||'')+(tarde?inp('mu'+t.id,'Entregue fora do prazo. Descontar (%) ao salvar a chance',t.multa||0,'number'):'')+`<p id="fc${t.id}">${tbTxtFotos(t.id)}</p>`+B('Atualizar nota no boletim',`tbAplicar(${t.id})`,'p'):''))}).join('');
 T.Provas=()=>S(`<h2>Criar prova, quiz ou atividade</h2>${inp('pn','Título')}<label>Tipo<select id="pt">${opts(['Atividade','Quiz','Prova'])}</select></label>${inp('pz','Entregar até','','date')}${inp('pm','Tempo em minutos (opcional)','','number')}<h3>Nova questão</h3><label>Tipo<select id="qt" onchange="$('aj').textContent=AJUDA[this.value]">${Object.entries(TIPOS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><p id="aj">${AJUDA.mc}</p>${inp('qe','Enunciado')}<textarea id="qc"></textarea><label>Figura na questão (opcional)<input type="file" id="qf" accept="image/*"></label><label>Imagens<input type="file" id="qi" accept="image/*" multiple></label>${B('Gravar áudio','tbGravar(this)')}<label>ou arquivo de áudio<input type="file" id="qa" accept="audio/*"></label>${inp('qp','Pontos','1','number')}<label>Dificuldade<select id="qn">${NIV.map(([k,n])=>`<option value="${k}" ${k=='media'?'selected':''}>${n}</option>`).join('')}</select></label>${B('Adicionar questão','tbAdd()')}<h3>Suas questões (você pode editar tudo aqui)</h3><div id="nq">${tbHTML()}</div>${B('Ver como ele vai ver + gabarito','tbPrevia()')}${B('Enviar para ele','tbPub()','p')}<div id="pv"></div><p>O peso de cada tipo é ajustado no Boletim.</p>`)+'<h2>Notas das atividades</h2>'+tbLista2();
 const verBase=tbVer;
 tbVer=async function(){await verBase();let mud=false;(X().notas||[]).filter(n=>n.auto).forEach(n=>{const i=D.notas.findIndex(x=>x.tid===n.tid);if(i<0){D.notas.push(n);mud=true}else if((D.notas[i].auto||D.notas[i].falt)&&JSON.stringify(D.notas[i])!==JSON.stringify(n)){D.notas[i]=n;mud=true}});if(mud)save()};
@@ -851,6 +856,85 @@ window.jogoIA2=()=>run('jst',async()=>{const t=v('jtema');if(!t)throw Error('Esc
  const r=await ia(`Crie ${+D.jg.n||8} cartinhas em inglês sobre "${t}", nível ${v('jniv')} para um adulto iniciante (A1). "en" curta${caca?', UMA palavra só, sem espaços, de 3 a 10 letras':''}, "pt" tradução, "img" um emoji, "err" um nome em inglês ERRADO em metade delas e vazio nas outras. JSON: {"cards":[{"en":"","pt":"","img":"","err":""}]}`,true);
  r.cards.forEach(c=>D.jg.cards.push({...nova(),...c}));redes()});
 })();
+
+</script>
+<script>
+/* ===== QUADRO (canvas compartilhado) ===== */
+const QDW=1000,QDH=700;
+function qdTraco(g,s){
+ g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=s.c||'#111';
+ if(s.t==='t'){g.font=(s.s||28)+'px sans-serif';g.textBaseline='top';g.fillText(String(s.q||''),s.x,s.y)}
+ else{const p=s.p||[];g.lineWidth=s.w||3;if(p.length<4){g.beginPath();g.arc(p[0],p[1],(s.w||3)/2,0,7);g.fill()}else{g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}}
+ g.restore()}
+function quadroIniciar(box,eu,api,aoMudar){
+ const COR=['#111111','#e11d1d','#1d4ed8','#15803d','#f59e0b'],bs='min-height:0;height:36px;padding:0 10px;margin:0';
+ box.innerHTML=`<div id="qd-b" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">${COR.map(c=>`<button data-cor="${c}" style="${bs};width:36px;padding:0;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 0 0 1px #888"></button>`).join('')}<button data-f="p" style="${bs}">✏️ Caneta</button><button data-f="b" style="${bs}">🧽 Borracha</button><button data-f="t" style="${bs}">🔤 Texto</button><select id="qd-w" style="height:36px"><option value="2">Fino</option><option value="4" selected>Médio</option><option value="9">Grosso</option></select><button data-a="d" style="${bs}">↩ Desfazer</button><button data-a="l" style="${bs}">🗑 Limpar</button><button data-a="s" style="${bs}">💾 Salvar</button></div><canvas id="qd-c" width="2000" height="1400" style="width:100%;aspect-ratio:10/7;background:#fff;border:2px solid #bbb;border-radius:10px;touch-action:none;display:block;-webkit-user-select:none;user-select:none"></canvas><small id="qd-st"></small>`;
+ const c=box.querySelector('#qd-c'),g=c.getContext('2d'),st=box.querySelector('#qd-st'),Q={n:0,rev:0,pend:0,q:0,cor:COR[0],w:4,f:'p',d:null,fila:Promise.resolve()};
+ g.scale(2,2);
+ const limpa=()=>{g.save();g.setTransform(2,0,0,2,0,0);g.fillStyle='#fff';g.fillRect(0,0,QDW,QDH);g.restore()};limpa();
+ const aplicar=j=>{if(j.full||j.rev!==Q.rev){Q.rev=j.rev;Q.n=0;Q.pend=0;limpa()}for(const s of j.tr||[]){if(s.por===eu&&Q.pend>0)Q.pend--;else qdTraco(g,s);Q.n++}st.textContent=''};
+ const mandar=x=>{Q.q++;Q.fila=Q.fila.then(()=>api({...x,rev:Q.rev,desde:Q.n})).then(aplicar).catch(e=>{st.textContent=e.message;return api({acao:'quadroVer',rev:-1,desde:0}).then(aplicar).catch(()=>{})}).finally(()=>Q.q--)};
+ const marca=()=>{box.querySelectorAll('[data-cor]').forEach(b=>b.style.boxShadow=b.dataset.cor===Q.cor?'0 0 0 3px #000':'0 0 0 1px #888');box.querySelectorAll('[data-f]').forEach(b=>b.style.outline=b.dataset.f===Q.f?'3px solid #000':'none')};marca();
+ box.querySelector('#qd-b').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cor){Q.cor=b.dataset.cor;if(Q.f==='b')Q.f='p'}
+  else if(b.dataset.f)Q.f=b.dataset.f;
+  else if(b.dataset.a==='d')mandar({acao:'quadroDesfazer'});
+  else if(b.dataset.a==='l'){if(confirm('Limpar o quadro para os dois?'))mandar({acao:'quadroLimpar'})}
+  else if(b.dataset.a==='s'){const nome=prompt('Nome do quadro:','Quadro '+new Date().toLocaleDateString('pt-BR'));if(nome===null)return;try{st.textContent='Salvando…';const j=await api({acao:'quadroSalvar',nome,img:c.toDataURL('image/png')});st.textContent='Quadro salvo.';aoMudar(j.quadros)}catch(er){st.textContent=er.message}}
+  marca()};
+ box.querySelector('#qd-w').onchange=e=>Q.w=+e.target.value;
+ const pos=e=>{const r=c.getBoundingClientRect();return[Math.round((e.clientX-r.left)*QDW/r.width),Math.round((e.clientY-r.top)*QDH/r.height)]};
+ c.onpointerdown=e=>{e.preventDefault();const[x,y]=pos(e);
+  if(Q.f==='t'){const q=prompt('Escreva:');if(q){const s={t:'t',c:Q.cor,s:12+Q.w*5,x,y,q:q.slice(0,200)};qdTraco(g,s);Q.pend++;mandar({acao:'quadroTraco',tr:s})}return}
+  try{c.setPointerCapture(e.pointerId)}catch(_){}
+  Q.d={t:'p',c:Q.f==='b'?'#ffffff':Q.cor,w:Q.f==='b'?Q.w*5:Q.w,p:[x,y]};qdTraco(g,Q.d)};
+ c.onpointermove=e=>{const d=Q.d;if(!d)return;const[x,y]=pos(e),p=d.p,n=p.length;if(Math.hypot(x-p[n-2],y-p[n-1])<2||n>=2000)return;p.push(x,y);g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=d.c;g.lineWidth=d.w;g.beginPath();g.moveTo(p[n-2],p[n-1]);g.lineTo(x,y);g.stroke();g.restore()};
+ c.onpointerup=c.onpointercancel=()=>{const s=Q.d;if(!s)return;Q.d=null;Q.pend++;mandar({acao:'quadroTraco',tr:s})};
+ const t=setInterval(()=>{if(!c.isConnected){clearInterval(t);return}if(Q.d||Q.q)return;mandar({acao:'quadroVer'})},2500);
+ mandar({acao:'quadroVer'});
+}
+function quadroLista(el,l,abrirFn,api,aoMudar){
+ if(!el)return;
+ el.innerHTML=(l||[]).map((q,i)=>`<p><b>${E(q.nome)}</b> <small>${E(q.quando)}</small> <button onclick="quadroAbrirSalvo(${i})">Abrir</button> <button onclick="quadroApagar(${i})">Apagar</button></p>`).join('')||'<p>Nenhum quadro salvo ainda.</p>';
+ window.quadroAbrirSalvo=i=>abrirFn(l[i].arq.id,'Quadro',l[i].arq.t);
+ window.quadroApagar=async i=>{if(!confirm('Apagar este quadro salvo?'))return;try{aoMudar((await api({acao:'quadroApagar',id:l[i].id})).quadros)}catch(e){alert(e.message)}};
+}
+/* ===== Quadro e riscar foto (painel da professora) ===== */
+T.Quadro=()=>{setTimeout(()=>{const b=$('qdbox');if(!b)return;const ap=l=>{D.x=D.x||{};D.x.quadros=l;quadroLista($('qdlista'),l,(id,n,t)=>abrirArq(id,n,t),chama,ap)};quadroIniciar(b,'p',chama,ap);ap(X().quadros||[])},0);
+ return S('<h2>Quadro da aula</h2><p>Vocês dois veem os traços um do outro (atualiza a cada poucos segundos). Escreva, desenhe, desfaça, limpe e salve.</p><div id="qdbox"></div>')+S('<h2>Quadros salvos</h2><div id="qdlista"></div>')};
+function tbRiscarFoto(src,fim){
+ const im=new Image();im.onerror=()=>alert('Não deu para abrir a foto.');
+ im.onload=()=>{
+  const k=Math.min(1,1400/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),o=document.createElement('div'),c=document.createElement('canvas'),g=c.getContext('2d'),tr=[];
+  let cor='#e11d1d',w=Math.max(3,Math.round(W/200)),f='p',d=null;c.width=W;c.height=H;
+  const redes=()=>{g.drawImage(im,0,0,W,H);tr.forEach(s=>qdTraco(g,s))};redes();
+  o.style.cssText='position:fixed;inset:0;background:#000e;overflow:auto;z-index:99;padding:8px';
+  c.style.cssText='max-width:100%;display:block;margin:8px auto;touch-action:none';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+  const bt=(t,fn,css='')=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='min-height:0;height:38px;padding:0 12px;margin:0;'+css;b.onclick=fn;bar.appendChild(b);return b};
+  ['#e11d1d','#1d4ed8','#15803d','#111111'].forEach(x=>bt('',()=>{cor=x;f='p'},`width:38px;padding:0;border-radius:50%;background:${x};border:3px solid #fff`));
+  bt('✏️ Caneta',()=>f='p');bt('🔤 Texto',()=>f='t');bt('Fino/Grosso',()=>w=w>Math.max(3,Math.round(W/200))?Math.max(3,Math.round(W/200)):Math.round(W/90));
+  bt('↩ Desfazer',()=>{tr.pop();redes()});
+  bt('✅ Guardar',()=>{fim(c.toDataURL('image/jpeg',.85));o.remove()});bt('Cancelar',()=>o.remove());
+  const pos=e=>{const r=c.getBoundingClientRect();return[Math.round((e.clientX-r.left)*W/r.width),Math.round((e.clientY-r.top)*H/r.height)]};
+  c.onpointerdown=e=>{e.preventDefault();const[x,y]=pos(e);if(f==='t'){const q=prompt('Escreva:');if(q){const s={t:'t',c:cor,s:Math.round(W/22),x,y,q};tr.push(s);qdTraco(g,s)}return}try{c.setPointerCapture(e.pointerId)}catch(_){}d={t:'p',c:cor,w,p:[x,y]};qdTraco(g,d)};
+  c.onpointermove=e=>{if(!d)return;const[x,y]=pos(e),p=d.p,n=p.length;if(Math.hypot(x-p[n-2],y-p[n-1])<2)return;p.push(x,y);g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=d.c;g.lineWidth=d.w;g.beginPath();g.moveTo(p[n-2],p[n-1]);g.lineTo(x,y);g.stroke();g.restore()};
+  c.onpointerup=c.onpointercancel=()=>{if(d){tr.push(d);d=null}};
+  o.append(bar,c);document.body.appendChild(o)};
+ im.src=src}
+const tbTxtFotos=id=>{const n=((D.fotosCorr||{})[id]||[]).length;return n?`${n} foto(s) marcada(s) vão junto com a nota. <button onclick="tbLimpaFotos(${id})">Tirar</button>`:''};
+function tbLimpaFotos(id){if(D.fotosCorr)delete D.fotosCorr[id];save();$('fc'+id).innerHTML=tbTxtFotos(id)}
+async function tbRiscar(id,k,j){
+ try{const r=D.caixa.find(r=>r.id===id&&(r.tent||1)===k),f=r.arq[j],dados=(await chama({acao:'baixar',id:f.id})).data;
+  tbRiscarFoto(`data:${f.t};base64,${dados}`,async url=>{try{const a=await subir('correcao.jpg','image/jpeg',url.split(',')[1]);((D.fotosCorr||(D.fotosCorr={}))[id]||(D.fotosCorr[id]=[])).push(a);save();$('fc'+id).innerHTML=tbTxtFotos(id)}catch(e){alert(e.message)}})}
+ catch(e){alert(e.message)}}
+function tbArquivos(t,r,k){
+ const q=new Set((r.a||[]).map(x=>x?.id).filter(Boolean));
+ return (r.arq||[]).map((f,j)=>({f,j})).filter(x=>!q.has(x.f.id)).map(({f,j})=>/^image/.test(f.t)?`<button data-id="${E(f.id)}" data-n="${E(f.n)}" data-t="${E(f.t)}" onclick="abrirArq(this.dataset.id,this.dataset.n,this.dataset.t)">🖼 Ver foto</button>`+B('✏️ Riscar a foto',`tbRiscar(${t.id},${k},${j})`,'p'):/^(audio|video)/.test(f.t)?`<button onclick='tbOuvir(${E(JSON.stringify(f))},this)'>🎧 Ouvir/ver ${E(f.n||'')}</button>`:`<button data-id="${E(f.id)}" data-n="${E(f.n)}" data-t="${E(f.t)}" onclick="abrirArq(this.dataset.id,this.dataset.n,this.dataset.t)">📎 Abrir ${E(f.n||'')}</button>`).join('');
+}
+/* Ao abrir Provas, busca as entregas novas sozinho (antes só aparecia depois de Atualizar no Calendário) */
+const provasBase2=T.Provas;T.Provas=()=>{setTimeout(async()=>{const k=()=>JSON.stringify([(D.caixa||[]).length,(D.tar||[]).length]),a=k();await tbVer();if(tab=='Provas'&&a!==k()&&!document.activeElement?.closest?.('#m'))go('Provas')},0);return provasBase2()};
+if($('nav'))go(tab);
 
 </script>
 </body></html>
