@@ -284,8 +284,8 @@ ir=function(a){irSemCal(a);$('n').insertAdjacentHTML('afterbegin',`<button oncli
 </script>
 <script>
 /* ===== JOGOS: motor único (usado na página do aluno e no "Jogar para testar" da professora) ===== */
-const JOGOS={cartas:'🌸 Flashcards',memoria:'🧠 Memória',erro:'🔍 Ache o erro',caca:'🔤 Caça-palavras',letras:'🧩 Monte a palavra',ouvir:'🎧 Ouça e escolha',escrever:'✏️ Escreva em inglês',vf:'✅❌ Verdadeiro ou Falso',forca:'🎀 Forca',termo:'🟩 Termo',dueto:'🟩🟩 Dueto',quarteto:'🟩🟩🟩🟩 Quarteto',conexo:'🟨 Conexo (4 grupos)',pares:'🔗 Ligar pares',frase:'🧱 Frase embaralhada',ditado:'📝 Ditado',completa:'✍️ Complete a frase',classifique:'🗂️ Classifique',relampago:'⚡ Quiz relâmpago',quemsou:'🕵️ Quem sou eu?'};
-const ICONE_JOGO={cartas:'🌸',memoria:'🧠',erro:'🔍',caca:'🔤',letras:'🧩',ouvir:'🎧',escrever:'✏️',vf:'✅',forca:'🎀',termo:'🟩',dueto:'🟩',quarteto:'🟩',conexo:'🟨',pares:'🔗',frase:'🧱',ditado:'📝',completa:'✍️',classifique:'🗂️',relampago:'⚡',quemsou:'🕵️'};
+const JOGOS={cartas:'🌸 Flashcards',memoria:'🧠 Memória',erro:'🔍 Ache o erro',caca:'🔤 Caça-palavras',letras:'🧩 Monte a palavra',ouvir:'🎧 Ouça e escolha',escrever:'✏️ Escreva em inglês',vf:'✅❌ Verdadeiro ou Falso',forca:'🎀 Forca',termo:'🟩 Termo',dueto:'🟩🟩 Dueto',quarteto:'🟩🟩🟩🟩 Quarteto',conexo:'🟨 Conexo (4 grupos)',pares:'🔗 Ligar pares',frase:'🧱 Frase embaralhada',ditado:'📝 Ditado',completa:'✍️ Complete a frase',classifique:'🗂️ Classifique',relampago:'⚡ Quiz relâmpago',quemsou:'🕵️ Quem sou eu?',contexto:'🧭 Contexto (perto ou longe)'};
+const ICONE_JOGO={cartas:'🌸',memoria:'🧠',erro:'🔍',caca:'🔤',letras:'🧩',ouvir:'🎧',escrever:'✏️',vf:'✅',forca:'🎀',termo:'🟩',dueto:'🟩',quarteto:'🟩',conexo:'🟨',pares:'🔗',frase:'🧱',ditado:'📝',completa:'✍️',classifique:'🗂️',relampago:'⚡',quemsou:'🕵️',contexto:'🧭'};
 const DIFS={facil:'🌱 Fácil (→ ↓)',media:'🌸 Médio (→ ↓ ↘)',dificil:'🔥 Difícil (8 direções)'};
 const CACA_MAX_LETRAS=14,CACA_MAX_PALAVRAS=25;
 const TERMO={termo:{k:1,tent:6,max:10},dueto:{k:2,tent:7,max:8},quarteto:{k:4,tent:9,max:7}};
@@ -395,6 +395,7 @@ const tokens=s=>String(s||'').trim().split(/\s+/).filter(Boolean);
 const cxPal=pt=>String(pt||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
 const miniC=c=>eData(c)?`<img src="${E(c.img)}" alt="" style="height:26px;vertical-align:middle">`:E(c.img||'');
 function okCarta(j,c){
+ if(j=='contexto')return !!String(c.en||'').trim()&&!!c.rk;
  if(j=='caca')return cacaOk(c.en);
  if(TERMO[j]){const n=limpa(c.en).length;return n>=3&&n<=TERMO[j].max}
  if(j=='frase'){const n=tokens(c.en).length;return n>=2&&n<=10}
@@ -407,6 +408,7 @@ function okCarta(j,c){
  return true}
 /* validação para a professora (devolve o texto do aviso ou '') */
 function erroJogo(d){const j=d.jogo,cs=d.cards||[],ruins=cs.filter(c=>!okCarta(j,c)),lista=ruins.map(c=>c.en||'(vazio)').join(', ');
+ if(j=='contexto'&&ruins.length)return 'No Contexto cada palavra secreta precisa estar no vocabulário do jogo. Corrija: '+lista;
  if(j=='caca'){
   if(ruins.length)return 'No caça-palavras cada palavra precisa ter de 2 a '+CACA_MAX_LETRAS+' letras. Corrija: '+lista;
   const q=+d.n>0?Math.min(+d.n,cs.length):cs.length;
@@ -496,7 +498,7 @@ const JG_TELAS={
   const lista=G.w.map(w=>w.achou?`<b class="ok" style="background:${w.col}">${E(w.c.en.toUpperCase())} ✔</b>`:dicas?`<b>${mini(w.c)} ${E(w.c.pt||'')} <small>(${w.s.length} letras)</small></b>`:`<b>${E(w.c.en.toUpperCase())}</b>`).join('');
   tela(`<div class="cc"><div class="ccg" id="ccg" style="grid-template-columns:repeat(${G.t},1fr)">${G.g.map((r,y)=>r.map((ch,x)=>`<i data-x="${x}" data-y="${y}"${G.pint[x+','+y]?` style="background:${G.pint[x+','+y]}"`:''}>${ch}</i>`).join('')).join('')}</div><div class="ccl">${lista}<button onclick="cacaDica()">💡 Dica</button></div></div>${G.nf==G.w.length?final('Achou tudo! Parabéns'):''}`,`Arraste do começo ao fim da palavra (ou toque na 1ª e na última letra). Achadas: <b>${G.nf}/${G.w.length}</b>`);
   cacaLiga()},
- termo(){termoTela()},dueto(){termoTela()},quarteto(){termoTela()},
+ termo(){termoTela()},dueto(){termoTela()},quarteto(){termoTela()},contexto(){ctxTela()},
  conexo(){const cx=G.cx,ach=cx.gs.every(g=>g.achou);
   const ban=(cx.fim?[...cx.ordem,...cx.gs.filter(g=>!g.achou)]:cx.ordem).map(g=>`<div class="cxg${g.achou?'':' perdeu'}" style="background:${g.cor}"><b>${E(g.tema)}</b><small>${g.pal.map(E).join(', ')}</small></div>`).join('');
   const grade=cx.fim||ach?'':`<div class="cxgrid">${cx.rest.map((x,i)=>carta(E(x.t),cx.sel.includes(x)?'#ffd6e7':'#fff',`cxToggle(${i})`,cx.sel.includes(x)?'outline:4px solid #c2255c':'')).join('')}</div><div class="jg-botoes"><button onclick="cxEmb()">🔀 Embaralhar</button><button onclick="cxLimpa()">Limpar</button><button onclick="cxEnvia()" ${cx.sel.length==4?'':'disabled'}>Enviar</button></div>`;
@@ -581,17 +583,17 @@ function termoValida(w){const set=DICT[G.d.dic];if(!set)return true;
 
 /* ---------- Termo / Dueto / Quarteto ---------- */
 const avalia=(ch,al)=>{const r=Array(ch.length).fill('x'),resto={};[...al].forEach((c,i)=>{if(ch[i]==c)r[i]='c';else resto[c]=(resto[c]||0)+1});[...ch].forEach((c,i)=>{if(r[i]=='x'&&resto[c]>0){r[i]='p';resto[c]--}});return r.join('')};
-function termoIni(){const rod=G.l[G.i];G.tri=G.i;G.T={cards:rod,alvos:rod.map(c=>limpa(c.en)),chutes:[],atual:'',fim:false,max:+G.d.tent>0?Math.min(+G.d.tent,12):TERMO[G.j].tent}}
+function termoIni(){const rod=G.l[G.i];G.tri=G.i;G.T={cards:rod,alvos:rod.map(c=>limpa(c.en)),chutes:[],sl:Array.from({length:limpa(rod[0].en).length},()=>''),pos:-1,fim:false,max:+G.d.tent>0?Math.min(+G.d.tent,12):TERMO[G.j].tent}}
 function termoTela(){
  const rod=G.l[G.i];if(!rod)return tela(final(`${G.ok} de ${G.tot}`));
  const dic=G.d.dic;
  if((dic=='en'||dic=='pt')&&DICT[dic]===undefined){const g=G;dictCarrega(dic).then(()=>{if(G===g)joga()});return tela('<p class="jg-info">Carregando o dicionário… 📖</p>')}
  if(G.tri!==G.i)termoIni();
- const T=G.T,k=T.alvos.length,sol=a=>T.chutes.findIndex(x=>x==a),COR={c:'#51cf66',p:'#ffd43b',x:'#adb5bd'};
+ const T=G.T;if(!T.sl){T.sl=Array.from({length:T.alvos[0].length},(_,i)=>(T.atual||'')[i]||'');T.pos=-1}const cur=termoCur(T),k=T.alvos.length,sol=a=>T.chutes.findIndex(x=>x==a),COR={c:'#51cf66',p:'#ffd43b',x:'#adb5bd'};
  const board=a=>{const L=a.length,s=sol(a),ls=s>=0?T.chutes.slice(0,s+1):T.chutes;let h='';
   for(let r=0;r<T.max;r++){let row;
    if(r<ls.length){const av=avalia(ls[r],a);row=[...ls[r]].map((ch,i)=>`<i class="tm ${av[i]}">${ch}</i>`).join('')}
-   else if(r==ls.length&&s<0&&!T.fim)row=Array.from({length:L},(_,i)=>`<i class="tm at">${T.atual[i]||''}</i>`).join('');
+   else if(r==ls.length&&s<0&&!T.fim)row=Array.from({length:L},(_,i)=>`<i class="tm at${i==cur?' sel':''}" onclick="termoPos(${i})">${T.sl[i]||''}</i>`).join('');
    else row=Array.from({length:L},()=>'<i class="tm"></i>').join('');
    h+=`<div class="tr" style="grid-template-columns:repeat(${L},1fr)">${row}</div>`}
   return `<div class="tb${s>=0?' ganhou':''}">${h}</div>`};
@@ -601,24 +603,101 @@ function termoTela(){
  const teclado=TECLAS.map((r,ri)=>`<div class="tkl">${ri==2?tk('ENTER','↵','w'):''}${[...r].map(ch=>tk(ch)).join('')}${ri==2?tk('⌫','⌫','w'):''}</div>`).join('');
  const dicas=G.d.dicaT=='nao'?'':`<div class="jg-botoes">${T.cards.map((c,b)=>`<span class="jg-aviso">${k>1?(b+1)+'º: ':''}${miniC(c)} ${E(c.pt||'')} <small>(${T.alvos[b].length} letras)</small></span>`).join('')}</div>`;
  const res=T.fim?`<div class="jg-fim">${T.cards.map((c,b)=>`<p>${sol(T.alvos[b])>=0?'✔':'✘'} <b>${E(c.en.toUpperCase())}</b> ${E(c.pt||'')} ${miniC(c)}</p>`).join('')}<div class="jg-botoes"><button onclick="passa()">${G.i+1>=G.l.length?'Ver resultado ▶':'Próxima ▶'}</button></div></div>`:'';
- tela(dicas+`<div class="tabs k${k}">${T.alvos.map(board).join('')}</div><p id="fb" class="jg-info"></p>`+res+teclado,`Palavra ${G.i+1} de ${G.l.length} · Tentativas: <b>${T.chutes.length}/${T.max}</b>`)}
+ tela(dicas+`<div class="tabs k${k}">${T.alvos.map(board).join('')}</div><p id="fb" class="jg-info">${T.fim?'':'<small>👆 Toque numa casinha para escolher onde a letra vai.</small>'}</p>`+res+teclado,`Palavra ${G.i+1} de ${G.l.length} · Tentativas: <b>${T.chutes.length}/${T.max}</b>`)}
+const termoCur=T=>T.pos>=0&&T.pos<T.sl.length?T.pos:(T.sl.findIndex(x=>!x)>=0?T.sl.findIndex(x=>!x):T.sl.length-1);
+function termoPos(i){if(!G||!TERMO[G.j]||!G.T||G.T.fim||!G.T.sl)return;G.T.pos=i;joga()}
 function termoTecla(k){
  if(!G||!TERMO[G.j]||!G.T||G.T.fim)return;const T=G.T,L=T.alvos[0].length,fb=()=>$('fb');
- if(k=='⌫'){T.atual=T.atual.slice(0,-1);return joga()}
+ if(!T.sl){T.sl=Array.from({length:L},(_,i)=>(T.atual||'')[i]||'');T.pos=-1}
+ if(k=='⌫'){const p=termoCur(T);
+  if(T.sl[p]){T.sl[p]='';T.pos=p}
+  else{let q=-1;for(let i=p-1;i>=0;i--)if(T.sl[i]){q=i;break}
+   if(q<0)for(let i=L-1;i>p;i--)if(T.sl[i]){q=i;break}
+   if(q>=0){T.sl[q]='';T.pos=q}}
+  return joga()}
  if(k=='ENTER'){
-  if(T.atual.length<L){if(fb())fb().textContent='Faltam letras 😉';return}
-  if(!termoValida(T.atual)){if(fb())fb().textContent='Essa palavra não existe 🤔 Tente outra.';return}
-  T.chutes.push(T.atual);T.atual='';
+  const w=T.sl.join('');
+  if(T.sl.some(x=>!x)){if(fb())fb().textContent='Faltam letras 😉';return}
+  if(!termoValida(w)){if(fb())fb().textContent='Essa palavra não existe 🤔 Tente outra.';return}
+  T.chutes.push(w);T.sl=Array.from({length:L},()=>'');T.pos=-1;
   if(T.alvos.every(a=>T.chutes.includes(a))||T.chutes.length>=T.max){T.fim=true;
    T.cards.forEach((c,b)=>{const ok=T.chutes.includes(T.alvos[b]);marca(c,ok,'perdeu');if(ok)G.ok++});G.tot+=T.cards.length;
    const g=T.cards.find((c,b)=>T.chutes.includes(T.alvos[b]));fala((g||T.cards[0]).en)}
   return joga()}
- if(T.atual.length<L)T.atual+=k;joga()}
+ const p=termoCur(T);T.sl[p]=k;
+ let n=-1;for(let i=p+1;i<L;i++)if(!T.sl[i]){n=i;break}
+ if(n<0)for(let i=0;i<p;i++)if(!T.sl[i]){n=i;break}
+ T.pos=n>=0?n:p;joga()}
 document.addEventListener('keydown',e=>{
  if(!G||!TERMO[G.j]||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
  const el=$(G.el);if(!el||!el.querySelector('.jg'))return;
  if(e.key=='Enter')termoTecla('ENTER');else if(e.key=='Backspace')termoTecla('⌫');else if(/^[a-zA-Z]$/.test(e.key))termoTecla(e.key.toUpperCase())});
+
+
+const ctxCss=()=>{if(document.getElementById('ctx-css'))return;const st=document.createElement('style');st.id='ctx-css';st.textContent=`
+.tm.at{cursor:pointer}
+.tm.sel{background:#fff3bf;border-color:#c2255c;box-shadow:0 0 0 3px #ffc2d9}
+.ctx-l{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;padding:9px 12px;border-radius:12px;background:#fff;overflow:hidden;border:2px solid #fff}
+.ctx-l.u{border-color:#c2255c}
+.ctx-l i{position:absolute;left:0;top:0;bottom:0;opacity:.85}
+.ctx-l span,.ctx-l b{position:relative}
+.ctx-l span{font-weight:600;overflow-wrap:anywhere}
+`;document.head.appendChild(st)};
+ctxCss();
+
+/* ---------- Contexto (perto ou longe) ---------- */
+const ctxStrip=w=>String(w||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const ctxNorm=w=>String(w||'').trim().toLowerCase().replace(/[^a-zà-ú]/g,'');
+const CTXM=new WeakMap(),CTX_LONGE=999999;
+function ctxMapa(c){let m=CTXM.get(c);if(!m){const l=String(c.rk||'').split(' ').filter(Boolean),r=new Map(),s=new Map();l.forEach((w,i)=>{if(!r.has(w))r.set(w,i+1);const k=ctxStrip(w);if(!s.has(k))s.set(k,i+1)});m={l,r,s};CTXM.set(c,m)}return m}
+const ctxCor=r=>r>=CTX_LONGE?'#ced4da':r<=100?'#51cf66':r<=500?'#ffd43b':'#ff8787';
+const ctxLarg=(r,L)=>r>=CTX_LONGE?2:Math.max(4,Math.round(100-100*Math.log(r)/Math.log(Math.max(L,3))));
+const ctxLinha=(x,L,u)=>`<div class="ctx-l${u?' u':''}"><i style="width:${ctxLarg(x.r,L)}%;background:${ctxCor(x.r)}"></i><span>${x.dica?'💡 ':''}${E(x.w)}</span><b>${x.r>=CTX_LONGE?'longe':x.r}</b></div>`;
+function ctxCorpo(){const C=G.ct,c=G.l[G.i],L=ctxMapa(c).l.length,ord=[...C.ch].sort((a,b)=>a.r-b.r),u=C.ch.find(x=>x.w==C.ult);
+ return (u?ctxLinha(u,L,true):'')+ord.filter(x=>x!==u).map(x=>ctxLinha(x,L)).join('')}
+function ctxAtual(){if(!G||!G.ct)return;const C=G.ct,l=$('ctx-lista');if(l)l.innerHTML=ctxCorpo();
+ const n=$('ctx-n');if(n)n.textContent=C.ch.length+(+G.d.tent>0?'/'+(+G.d.tent):'');const fb=$('fb');if(fb)fb.textContent=C.msg||'';const i=$('ctx-in');if(i)i.focus()}
+function ctxFecha(k){const C=G.ct,c=G.l[G.i];C.fim=k;marca(c,k==1,k==1?'':'não achou');if(k==1){G.ok++;if((G.d.ctxL||'en')=='en')fala(c.en)}joga()}
+function ctxTela(){
+ const c=G.l[G.i];if(!c)return tela(final(`${G.ok} de ${G.l.length}`));
+ const lg=G.d.ctxL||'en';
+ if(lg=='en'&&DICT.en===undefined){const g=G;dictCarrega('en').then(()=>{if(G===g)joga()});return tela('<p class="jg-info">Carregando… 📖</p>')}
+ if(!G.ct||G.ct.i!==G.i)G.ct={i:G.i,ch:[],dicas:0,fim:0,msg:'',ult:''};
+ const C=G.ct,max=+G.d.tent>0?+G.d.tent:0,m=ctxMapa(c);
+ const fim=C.fim?`<div class="jg-fim"><h3>${C.fim==1?'✔ Achou!':'A palavra era'} <b>${E(String(c.en).toUpperCase())}</b></h3>${c.pt?`<p>${E(c.pt)}</p>`:''}<p><small>As mais perto dela: ${m.l.slice(1,11).map(E).join(', ')}</small></p><div class="jg-botoes"><button onclick="passa()">${G.i+1>=G.l.length?'Ver resultado ▶':'Próxima ▶'}</button></div></div>`:'';
+ const ent=C.fim?'':`<div class="jg-botoes"><input id="ctx-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${lg=='pt'?'uma palavra':'one word'}" onkeydown="if(event.key==='Enter')ctxChuta()"><button onclick="ctxChuta()">Chutar</button></div><div class="jg-botoes">${G.d.ctxDica=='nao'?'':'<button onclick="ctxDica()">💡 Dica</button>'}<button onclick="ctxDesiste()">🏳️ Desistir</button></div>`;
+ tela(`<p class="jg-info">${lg=='pt'?'Descubra a palavra secreta (em português).':'Descubra a palavra secreta (em inglês).'} Chute palavras: <b>quanto menor o número, mais perto do sentido</b> dela. 🟢 perto · 🟡 médio · 🔴 longe</p>`+ent+`<p id="fb" class="jg-info">${E(C.msg||'')}</p>`+fim+`<div id="ctx-lista">${ctxCorpo()}</div>`,
+  `Palavra ${G.i+1} de ${G.l.length} · Chutes: <b id="ctx-n">${C.ch.length}${max?'/'+max:''}</b>${C.dicas?' · 💡 '+C.dicas:''}`);
+ const r=$('ctx-in');if(r&&!C.fim)r.focus()}
+function ctxChuta(){
+ if(!G||G.j!='contexto'||!G.ct||G.ct.fim)return;const C=G.ct,c=G.l[G.i],m=ctxMapa(c),lg=G.d.ctxL||'en',inp=$('ctx-in'),raw=inp?String(inp.value).trim():'';
+ if(inp)inp.value='';
+ if(!raw){C.msg='Escreva uma palavra 😉';return ctxAtual()}
+ if(/\s/.test(raw)){C.msg='Uma palavra por vez 😉';return ctxAtual()}
+ const w=ctxNorm(raw);if(!w){C.msg='Use só letras 😉';return ctxAtual()}
+ let r=m.r.get(w);if(r===undefined)r=m.s.get(ctxStrip(w));
+ const forma=r!==undefined?m.l[r-1]:w;
+ if(C.ch.some(x=>x.w==forma)){C.msg='Você já tentou essa 😉';C.ult=forma;return ctxAtual()}
+ if(r===undefined){
+  const U=w.toUpperCase();
+  if(lg=='en'&&w.length>2&&DICT.en&&!DICT.en.has(U)&&!G.deckW.has(U)&&!G.extraW.has(U)){C.msg='Essa palavra não existe em inglês 🤔';return ctxAtual()}
+  r=CTX_LONGE}
+ C.ch.push({w:forma,r});C.ult=forma;C.msg=r==CTX_LONGE?'Muito longe… 🧊':'';
+ if(r==1)return ctxFecha(1);
+ if(+G.d.tent>0&&C.ch.length>=+G.d.tent)return ctxFecha(2);
+ ctxAtual()}
+function ctxDica(){
+ if(!G||G.j!='contexto'||!G.ct||G.ct.fim)return;const C=G.ct,c=G.l[G.i],m=ctxMapa(c),L=m.l.length;
+ const rs=C.ch.map(x=>x.r).filter(r=>r<CTX_LONGE),best=rs.length?Math.min(...rs):L+1,t=rs.length?Math.max(2,Math.floor(best/2)):Math.min(300,L);
+ const usado=r=>C.ch.some(x=>x.w==m.l[r-1]);let alvo=0;
+ for(let r=t;r>=2;r--)if(!usado(r)){alvo=r;break}
+ if(!alvo)for(let r=t+1;r<Math.min(best,L+1);r++)if(!usado(r)){alvo=r;break}
+ if(!alvo){C.msg='Você já está bem perto! Tente mais uma palavra 😉';return ctxAtual()}
+ C.dicas++;C.ch.push({w:m.l[alvo-1],r:alvo,dica:1});C.ult=m.l[alvo-1];C.msg='💡 Dica revelada!';
+ if(+G.d.tent>0&&C.ch.length>=+G.d.tent)return ctxFecha(2);
+ joga()}
+function ctxDesiste(){if(!G||G.j!='contexto'||!G.ct||G.ct.fim)return;if(!confirm('Desistir e ver a palavra?'))return;ctxFecha(2)}
 
 /* ---------- Conexo ---------- */
 function cxToggle(i){const cx=G.cx,x=cx.rest[i];if(cx.fim||!x)return;cx.msg='';cx.sel=cx.sel.includes(x)?cx.sel.filter(y=>y!==x):cx.sel.length<4?[...cx.sel,x]:cx.sel;joga()}
